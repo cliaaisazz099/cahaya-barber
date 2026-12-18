@@ -1,32 +1,40 @@
 // ==========================================
-// ADMIN AUTH CONTEXT (MODE DEMO OFFLINE)
+// SUPABASE AUTH & PROFILE CONTEXT
 // ==========================================
 
 import {
   createContext,
+  useCallback,
   useContext,
+  useEffect,
   useState,
   type ReactNode,
 } from 'react'
-import { DEMO_USERS, mockDb, type MockUser } from '../../mock/mockData'
+import type { Session, User } from '@supabase/supabase-js'
+import { supabase } from '../../supabase'
+import { supabaseDb, type UserRole } from '../../services/supabaseDb'
 
 export type AdminProfile = {
   id: string
   user_id: string
+  email: string | null
   full_name: string
-  role: 'admin' | 'owner'
+  phone: string | null
+  role: UserRole
   branch_id: string | null
+  barber_id: string | null
   is_active: boolean
   created_at: string
 }
 
 type AdminAuthContextType = {
-  user: { id: string; email: string } | null
-  session: { access_token: string } | null
+  user: User | null
+  session: Session | null
   profile: AdminProfile | null
   loading: boolean
   signIn: (email: string, password: string) => Promise<void>
   signOut: () => Promise<void>
+  refreshProfile: () => Promise<void>
 }
 
 const AdminAuthContext =
@@ -37,86 +45,138 @@ export function AdminAuthProvider({
 }: {
   children: ReactNode
 }) {
-  const [currentUser, setCurrentUser] = useState<MockUser | null>(() =>
-    mockDb.getCurrentUser()
-  )
-  const [loading, setLoading] = useState(false)
+  const [user, setUser] = useState<User | null>(null)
+  const [session, setSession] = useState<Session | null>(null)
+  const [profile, setProfile] = useState<AdminProfile | null>(null)
+  const [loading, setLoading] = useState(true)
 
-  const profile: AdminProfile | null = currentUser
-    ? {
-        id: currentUser.id,
-        user_id: currentUser.id,
-        full_name: currentUser.full_name,
-        role: currentUser.role,
-        branch_id: currentUser.branch_id,
-        is_active: currentUser.is_active,
-        created_at: new Date().toISOString(),
+  const loadProfileForUser = useCallback(async (authUser: User | null) => {
+    if (!authUser) {
+      setProfile(null)
+      return null
+    }
+
+    try {
+      const dbProfile = await supabaseDb.getProfileById(authUser.id)
+      if (!dbProfile) {
+        setProfile(null)
+        return null
       }
-    : null
 
-  const user = currentUser
-    ? { id: currentUser.id, email: currentUser.email }
-    : null
+      const mapped: AdminProfile = {
+        id: dbProfile.id,
+        user_id: dbProfile.id,
+        email: dbProfile.email || authUser.email || null,
+        full_name: dbProfile.full_name,
+        phone: dbProfile.phone,
+        role: dbProfile.role,
+        branch_id: dbProfile.branch_id,
+        barber_id: dbProfile.barber_id,
+        is_active: dbProfile.is_active,
+        created_at: dbProfile.created_at,
+      }
 
-  const session = currentUser
-    ? { access_token: 'demo-token-' + currentUser.id }
-    : null
+      if (mapped.role === 'kapster' && mapped.barber_id) {
+        try {
+          const liveBarber = await supabaseDb.getBarberById(mapped.barber_id)
+          if (liveBarber) {
+            mapped.full_name = liveBarber.name
+            mapped.branch_id = liveBarber.branch_id
+          }
+        } catch {
+          // fallback to profile fields
+        }
+      }
+
+      setProfile(mapped)
+      return mapped
+    } catch (err) {
+      console.error('Failed to load profile:', err)
+      setProfile(null)
+      return null
+    }
+  }, [])
+
+  useEffect(() => {
+    let active = true
+
+    const init = async () => {
+      setLoading(true)
+      try {
+        const { data } = await supabase.auth.getSession()
+        if (!active) return
+        setSession(data.session)
+        setUser(data.session?.user ?? null)
+        await loadProfileForUser(data.session?.user ?? null)
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+
+    void init()
+
+    const { data: listener } = supabase.auth.onAuthStateChange(
+      (_event, nextSession) => {
+        if (!active) return
+        setSession(nextSession)
+        setUser(nextSession?.user ?? null)
+        void (async () => {
+          await loadProfileForUser(nextSession?.user ?? null)
+          if (active) setLoading(false)
+        })()
+      }
+    )
+
+    return () => {
+      active = false
+      listener.subscription.unsubscribe()
+    }
+  }, [loadProfileForUser])
 
   const signIn = async (email: string, password: string) => {
     setLoading(true)
+    try {
+      const dbProfile = await supabaseDb.signInWithEmail(email, password)
 
-    // Simulasi delay jaringan cepat (150ms) agar terasa nyata
-    await new Promise((resolve) => setTimeout(resolve, 150))
-
-    const cleanEmail = email.trim().toLowerCase()
-    const cleanPassword = password.trim()
-
-    // Cari di daftar akun demo
-    const matched = DEMO_USERS.find(
-      (u) => u.email.toLowerCase() === cleanEmail
-    )
-
-    if (matched) {
-      // Verifikasi password (menerima password spesifik atau contoh 'Owner99.')
-      if (
-        cleanPassword === matched.password ||
-        cleanPassword === 'Owner99.' ||
-        cleanPassword === 'Admin99.'
-      ) {
-        mockDb.setCurrentUser(matched)
-        setCurrentUser(matched)
-        setLoading(false)
-        return
-      } else {
-        setLoading(false)
-        throw new Error('Password salah. Silakan coba kembali.')
+      if (dbProfile.role === 'customer') {
+        await supabaseDb.signOut()
+        throw new Error(
+          'Akun ini terdaftar sebagai Pelanggan. Silakan login melalui halaman beranda.'
+        )
       }
-    }
 
-    // Jika memasukkan email lain tapi password 'Owner99.'
-    if (cleanPassword === 'Owner99.') {
-      const isOwnerRole = cleanEmail.includes('owner')
-      const mockUser: MockUser = {
-        id: `user-${Date.now()}`,
-        email: cleanEmail,
-        full_name: isOwnerRole ? 'Hendra Wijaya (Owner)' : 'Admin Cahaya Barber',
-        role: isOwnerRole ? 'owner' : 'admin',
-        branch_id: isOwnerRole ? null : 'manislor',
-        is_active: true,
+      if (dbProfile.role === 'kapster') {
+        if (!dbProfile.barber_id) {
+          await supabaseDb.signOut()
+          throw new Error('Akun kapster belum terhubung dengan data kapster.')
+        }
+        const liveBarber = await supabaseDb.getBarberById(dbProfile.barber_id)
+        if (!liveBarber || liveBarber.is_archived || !liveBarber.is_active) {
+          await supabaseDb.signOut()
+          throw new Error(
+            'Akun kapster ini sedang dinonaktifkan atau diarsipkan. Hubungi Owner.'
+          )
+        }
       }
-      mockDb.setCurrentUser(mockUser)
-      setCurrentUser(mockUser)
+
+      const { data } = await supabase.auth.getSession()
+      setSession(data.session)
+      setUser(data.session?.user ?? null)
+      await loadProfileForUser(data.session?.user ?? null)
+    } finally {
       setLoading(false)
-      return
     }
-
-    setLoading(false)
-    throw new Error('Email atau password salah. Silakan coba kembali.')
   }
 
   const signOut = async () => {
-    mockDb.setCurrentUser(null)
-    setCurrentUser(null)
+    await supabaseDb.signOut()
+    setSession(null)
+    setUser(null)
+    setProfile(null)
+  }
+
+  const refreshProfile = async () => {
+    await loadProfileForUser(user)
   }
 
   return (
@@ -128,6 +188,7 @@ export function AdminAuthProvider({
         loading,
         signIn,
         signOut,
+        refreshProfile,
       }}
     >
       {children}
@@ -135,9 +196,6 @@ export function AdminAuthProvider({
   )
 }
 
-// ==========================================
-// AUTH HOOK
-// ==========================================
 // eslint-disable-next-line react-refresh/only-export-components
 export function useAdminAuth() {
   const context = useContext(AdminAuthContext)

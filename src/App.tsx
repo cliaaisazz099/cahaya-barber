@@ -1,581 +1,337 @@
-
-import { useMemo, useState, useEffect, type FormEvent } from 'react'
-import { motion, AnimatePresence } from 'motion/react'
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { useCallback, useMemo, useState, useEffect, type FormEvent, type MouseEvent } from 'react'
+import { motion } from 'motion/react'
+import { Routes, Route, Navigate, Link, useNavigate } from 'react-router-dom'
 
 import AdminLogin from './components/admin/AdminLogin'
 import AdminGuard from './components/admin/AdminGuard'
 import AdminLayout from './components/admin/AdminLayout'
 import AdminDashboard from './components/admin/AdminDashboard'
 import BarberManagement from './components/admin/BarberManagement'
+import { useAdminAuth } from './components/admin/AdminAuth'
 import {
   AdminBookingsView,
   AdminServicesView,
-  AdminSchedulesView,
   AdminReviewsView,
+  AdminCustomerChatsView,
+  AdminOwnerChatView,
+  AdminBarberRankingsView,
 } from './components/admin/AdminPlaceholderViews'
-import { mockDb, type MockBooking, type MockReview } from './mock/mockData'
+import KapsterGuard from './components/kapster/KapsterGuard'
+import KapsterLayout from './components/kapster/KapsterLayout'
+import {
+  KapsterDashboardView,
+  KapsterBookingsView,
+  KapsterReviewsView,
+  KapsterReportsView,
+} from './components/kapster/KapsterViews'
+import CustomerDashboard from './components/customer/CustomerDashboard'
+import CustomerChatPopup from './components/customer/CustomerChatPopup'
+import { useNotifications } from './components/common/NotificationProvider'
+import { supabase } from './supabase'
+import {
+  supabaseDb,
+  type DbBranch,
+  type DbReview,
+  type DbService,
+} from './services/supabaseDb'
 
 import './App.css'
 import './Booking.css'
 
-
 // ==========================================
-// DATA CAHAYA BARBER
+// KONFIGURASI ANIMASI CAHAYA BARBER
 // ==========================================
-
-const branches = [
-  {
-    id: 'manislor',
-    name: 'Manislor',
-    location: 'Cabang Manislor',
-    description: 'Pengalaman grooming terbaik di cabang Manislor.',
-  },
-  {
-    id: 'jalaksana',
-    name: 'Jalaksana',
-    location: 'Cabang Jalaksana',
-    description: 'Pelayanan profesional untuk penampilan terbaik.',
-  },
-  {
-    id: 'veteran',
-    name: 'Veteran',
-    location: 'Cabang Veteran',
-    description: 'Temukan gaya rambut sesuai karaktermu.',
-  },
-]
-
-// Layanan & Kapster diambil dinamis dari mockDb (katalog master dikelola Owner)
 
 const fadeUp = {
-  hidden: { opacity: 0, y: 25 },
+  hidden: { opacity: 0, y: 18 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.6, ease: 'easeOut' as const },
+    transition: { duration: 0.45, ease: 'easeOut' as const },
   },
 }
 
 const stagger = {
   hidden: {},
   visible: {
-    transition: { staggerChildren: 0.12 },
+    transition: { staggerChildren: 0.08 },
   },
 }
 
-const viewportSettings = {
-  once: true,
-  amount: 0.12,
+type BranchDirectoryMeta = {
+  address: string
+  hours: string
+  mapQuery: string
 }
 
-// ==========================================
-// HELPER
-// ==========================================
-
-function getToday() {
-  const date = new Date()
-  const year = date.getFullYear()
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
-
-  return `${year}-${month}-${day}`
+const BRANCH_DIRECTORY_META: Record<string, BranchDirectoryMeta> = {
+  manislor: {
+    address: 'Jl. Raya Manislor No. 45, Kec. Jalaksana, Kab. Kuningan, Jawa Barat 45554',
+    hours: 'Setiap Hari · 09.00 – 21.00 WIB',
+    mapQuery: 'Cahaya Barber Manislor Kuningan Jawa Barat',
+  },
+  jalaksana: {
+    address: 'Jl. Raya Jalaksana No. 112, Kec. Jalaksana, Kab. Kuningan, Jawa Barat 45554',
+    hours: 'Setiap Hari · 09.00 – 21.00 WIB',
+    mapQuery: 'Cahaya Barber Jalaksana Kuningan Jawa Barat',
+  },
+  veteran: {
+    address: 'Jl. Veteran No. 28, Purwawinangun, Kec. Kuningan, Kab. Kuningan, Jawa Barat 45511',
+    hours: 'Setiap Hari · 09.00 – 21.00 WIB',
+    mapQuery: 'Cahaya Barber Veteran Kuningan Jawa Barat',
+  },
 }
 
-function getAvailableTimes(duration: number) {
-  const times: string[] = []
+const FALLBACK_BRANCH_DIRS: Array<Pick<DbBranch, 'id' | 'name' | 'location'>> = [
+  { id: 'manislor', name: 'Manislor', location: 'Cabang Manislor, Kuningan' },
+  { id: 'jalaksana', name: 'Jalaksana', location: 'Cabang Jalaksana, Kuningan' },
+  { id: 'veteran', name: 'Veteran', location: 'Cabang Veteran, Kuningan' },
+]
 
-  for (let minutes = 10 * 60; minutes + duration <= 21 * 60; minutes += 30) {
-    const hours = String(Math.floor(minutes / 60)).padStart(2, '0')
-    const mins = String(minutes % 60).padStart(2, '0')
-
-    times.push(`${hours}:${mins}`)
-  }
-
-  return times
-}
-
-function parseBookingTime(startsAt: string) {
-  // Jika format YYYY-MM-DDTHH:mm:ss tanpa timezone (format local default mock)
-  if (
-    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(startsAt) &&
-    !startsAt.includes('Z') &&
-    !startsAt.includes('+')
-  ) {
-    const [dPart, tPart] = startsAt.split('T')
-    const [hh, mm] = tPart.split(':').map(Number)
-    return {
-      dateStr: dPart,
-      startMinutes: hh * 60 + mm,
-    }
-  }
-
-  // Jika format ISO standar dengan Z atau offset
-  const d = new Date(startsAt)
-  const y = d.getFullYear()
-  const m = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
+function getBranchMeta(branch: Pick<DbBranch, 'id' | 'name' | 'location'>): BranchDirectoryMeta {
+  const preset = BRANCH_DIRECTORY_META[branch.id]
+  if (preset) return preset
   return {
-    dateStr: `${y}-${m}-${day}`,
-    startMinutes: d.getHours() * 60 + d.getMinutes(),
+    address: branch.location || `Cabang ${branch.name}, Kab. Kuningan`,
+    hours: 'Setiap Hari · 09.00 – 21.00 WIB',
+    mapQuery: `Cahaya Barber ${branch.name} ${branch.location || 'Kuningan'}`,
   }
 }
 
 // ==========================================
-// STAR RATING INPUT COMPONENT
-// ==========================================
-
-function StarRatingInput({
-  value,
-  onChange,
-}: {
-  value: number
-  onChange: (val: number) => void
-}) {
-  const [hover, setHover] = useState(0)
-
-  const labels: Record<number, string> = {
-    1: 'Sangat Buruk 😞',
-    2: 'Kurang Puas 😐',
-    3: 'Cukup Baik 🙂',
-    4: 'Puas & Rapi 😊',
-    5: 'Sangat Puas & Rekomended! ⭐',
-  }
-
-  const currentVal = hover || value
-
-  return (
-    <div style={{ margin: '14px 0', textAlign: 'center' }}>
-      <div
-        style={{
-          display: 'inline-flex',
-          gap: '10px',
-          fontSize: '36px',
-          cursor: 'pointer',
-        }}
-      >
-        {[1, 2, 3, 4, 5].map((star) => (
-          <span
-            key={star}
-            onMouseEnter={() => setHover(star)}
-            onMouseLeave={() => setHover(0)}
-            onClick={() => onChange(star)}
-            style={{
-              color: star <= currentVal ? '#fbbf24' : '#4a3f35',
-              transition: 'color 0.15s ease, transform 0.15s ease',
-              transform: star <= currentVal ? 'scale(1.15)' : 'scale(1)',
-              display: 'inline-block',
-              userSelect: 'none',
-              padding: '0 2px',
-            }}
-          >
-            ★
-          </span>
-        ))}
-      </div>
-      <div
-        style={{
-          marginTop: '6px',
-          fontSize: '13px',
-          color: '#c9a66b',
-          fontWeight: 650,
-        }}
-      >
-        {labels[currentVal] || 'Pilih Bintang (1 - 5)'}
-      </div>
-    </div>
-  )
-}
-
-// ==========================================
-// KOMPONEN UTAMA
+// LANDING PAGE PUBLIK
 // ==========================================
 
 function CustomerHome() {
+  const navigate = useNavigate()
+  const { user, profile, signOut, refreshProfile } = useAdminAuth()
+  const { showAlert } = useNotifications()
   const [menuOpen, setMenuOpen] = useState(false)
 
-  // Booking states
-  const [step, setStep] = useState(1)
-  const [selectedBranch, setSelectedBranch] = useState('')
-  const [selectedBarber, setSelectedBarber] = useState('')
-  const [selectedService, setSelectedService] = useState('')
-  const [selectedDate, setSelectedDate] = useState(getToday())
-  const [selectedTime, setSelectedTime] = useState('')
-
-  // Customer data
-  const [customerName, setCustomerName] = useState('')
-  const [customerPhone, setCustomerPhone] = useState('')
-  const [customerNote, setCustomerNote] = useState('')
-
-  // Tiket Search Modal states
-  const [ticketModalOpen, setTicketModalOpen] = useState(false)
-  const [ticketSearchQuery, setTicketSearchQuery] = useState('')
-  const [ticketSearchError, setTicketSearchError] = useState('')
-
-  // Review states
-  const [reviewRating, setReviewRating] = useState(5)
-  const [reviewComment, setReviewComment] = useState('')
-  const [reviewError, setReviewError] = useState('')
-  const [submittingReview, setSubmittingReview] = useState(false)
-  const [customerReviews, setCustomerReviews] = useState<MockReview[]>(() =>
-    mockDb.getReviews()
-  )
-
-  // Memori Reservasi Aktif Perangkat (Device Persistence)
-  const [activeBooking, setActiveBooking] = useState<MockBooking | null>(() => {
-    try {
-      const savedId = localStorage.getItem('cahaya_customer_active_booking_id')
-      if (!savedId) return null
-      const all = mockDb.getBookings()
-      const found = all.find((b) => b.id === savedId)
-      // Tiket dianggap aktif dan ditampilkan otomatis HANYA jika:
-      // status 'pending', 'confirmed', atau 'completed' TAPI BELUM diulas (!found.has_reviewed)
-      if (
-        found &&
-        (found.status === 'pending' ||
-          found.status === 'confirmed' ||
-          (found.status === 'completed' && !found.has_reviewed))
-      ) {
-        return found
-      }
-      // Jika sudah selesai DAN sudah diulas, atau jika dibatalkan, bersihkan memori perangkat
-      if (
-        found &&
-        ((found.status === 'completed' && found.has_reviewed) ||
-          found.status === 'cancelled')
-      ) {
-        localStorage.removeItem('cahaya_customer_active_booking_id')
-      }
-      return null
-    } catch {
-      return null
+  const currentCustomer = useMemo(() => {
+    if (!user || !profile || profile.role !== 'customer') return null
+    return {
+      id: profile.id,
+      name: profile.full_name,
+      phone: profile.phone || '',
     }
-  })
+  }, [user, profile])
 
-  // Data kapster dinamis dari mock store
-  const allBarbers = useMemo(() => mockDb.getBarbers(), [])
+  // Customer Auth Modal States
+  const [authModalOpen, setAuthModalOpen] = useState(false)
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('login')
+  const [authName, setAuthName] = useState('')
+  const [authEmail, setAuthEmail] = useState('')
+  const [authPhone, setAuthPhone] = useState('')
+  const [authPassword, setAuthPassword] = useState('')
+  const [authSubmitting, setAuthSubmitting] = useState(false)
+  const [authError, setAuthError] = useState('')
+  const [authSuccess, setAuthSuccess] = useState('')
+  const [redirectToDashboardAfterAuth, setRedirectToDashboardAfterAuth] =
+    useState(false)
 
-  // Data layanan dinamis dari mock store
-  const allServices = useMemo(() => mockDb.getServices(), [])
-  const services = useMemo(
-    () => allServices.filter((s) => s.is_active && !s.is_archived),
-    [allServices]
-  )
+  // Public Data dari Supabase
+  const [branches, setBranches] = useState<DbBranch[]>([])
+  const [services, setServices] = useState<DbService[]>([])
+  const [customerReviews, setCustomerReviews] = useState<DbReview[]>([])
+  const [loadingPublicData, setLoadingPublicData] = useState(true)
+  const [lockedActiveBranch, setLockedActiveBranch] = useState<string | null>(null)
 
-  // Kapster aktif yang bertugas di cabang terpilih (1 kapster = 1 cabang tetap)
-  const availableBarbers = useMemo(() => {
-    if (!selectedBranch) return []
-    return allBarbers.filter(
-      (b) => b.branch_id === selectedBranch && b.is_active && !b.is_archived
-    )
-  }, [selectedBranch, allBarbers])
+  // Floating Chat Popup state
+  const [chatOpen, setChatOpen] = useState(false)
 
-  const currentBranch = branches.find(
-    (branch) => branch.id === selectedBranch,
-  )
-
-  const currentBarber = allBarbers.find(
-    (barber) => barber.id === selectedBarber,
-  )
-
-  const currentService = services.find(
-    (service) => service.id === selectedService,
-  )
-
-  const availableTimes = useMemo(
-    () => getAvailableTimes(currentService?.time ?? 30),
-    [currentService],
-  )
-
-  const [bookingsVersion, setBookingsVersion] = useState(0)
-
-  useEffect(() => {
-    const syncBookings = () => setBookingsVersion((v) => v + 1)
-    window.addEventListener('storage', syncBookings)
-    window.addEventListener('focus', syncBookings)
-    window.addEventListener('cahaya-storage-sync', syncBookings)
-    return () => {
-      window.removeEventListener('storage', syncBookings)
-      window.removeEventListener('focus', syncBookings)
-      window.removeEventListener('cahaya-storage-sync', syncBookings)
+  const loadPublicData = useCallback(async () => {
+    try {
+      const [branchRows, serviceRows, reviewRows] = await Promise.all([
+        supabaseDb.getBranches(),
+        supabaseDb.getServices(),
+        supabaseDb.getReviews(),
+      ])
+      setBranches(branchRows)
+      setServices(serviceRows.filter((s) => s.is_active && !s.is_archived))
+      setCustomerReviews(reviewRows)
+    } catch (err) {
+      console.error('Failed to load public Supabase data:', err)
+    } finally {
+      setLoadingPublicData(false)
     }
   }, [])
 
-  // Data reservasi aktif dari mock store (sinkron realtime)
-  const currentBookings = useMemo(() => {
-    void bookingsVersion
-    return mockDb.getBookings()
-  }, [bookingsVersion])
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      void loadPublicData()
+    }, 0)
 
-  // Validasi slot collision: Cek apakah slot jam tertentu bentrok dengan jadwal kapster yang sudah terisi
-  const isSlotBooked = (timeStr: string): boolean => {
-    if (!selectedBarber || !selectedDate || !timeStr) return false
+    const channel = supabase
+      .channel('public-landing-sync')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'branches' }, () => {
+        void loadPublicData()
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'reviews' }, () => {
+        void loadPublicData()
+      })
+      .subscribe()
 
-    const [slotH, slotM] = timeStr.split(':').map(Number)
-    const slotStart = slotH * 60 + slotM
-    const slotEnd = slotStart + (currentService?.time ?? 30)
+    return () => {
+      clearTimeout(timer)
+      void supabase.removeChannel(channel)
+    }
+  }, [loadPublicData])
 
-    return currentBookings.some((b) => {
-      // 1. Kapster harus sama
-      if (b.barber_id !== selectedBarber) return false
-
-      // 2. Status yang menempati slot HANYA reservasi yang sedang aktif: 'pending' atau 'confirmed'
-      // Reservasi yang sudah 'completed' (tuntas) atau 'cancelled' (batal) tidak mengunci slot
-      if (b.status !== 'pending' && b.status !== 'confirmed') {
-        return false
+  useEffect(() => {
+    let active = true
+    if (!currentCustomer) {
+      return
+    }
+    void (async () => {
+      try {
+        const myBookings = await supabaseDb.getMyCustomerBookings(currentCustomer.id)
+        const activeBk = myBookings.find(
+          (b) => b.status === 'pending' || b.status === 'confirmed'
+        )
+        if (active) {
+          setLockedActiveBranch(activeBk?.branch_id || null)
+        }
+      } catch {
+        if (active) setLockedActiveBranch(null)
       }
+    })()
+    return () => {
+      active = false
+    }
+  }, [currentCustomer])
 
-      // 4. Tanggal harus sama
-      const bInfo = parseBookingTime(b.starts_at)
-      if (bInfo.dateStr !== selectedDate) return false
-
-      // 5. Cek tumpang tindih waktu (overlap interval): slotStart < bEnd && slotEnd > bStart
-      const bService = allServices.find((s) => s.id === b.service_id)
-      const bDuration = bService?.time ?? 30
-      const bStart = bInfo.startMinutes
-      const bEnd = bStart + bDuration
-
-      return slotStart < bEnd && slotEnd > bStart
-    })
-  }
-
-  const ticketBranch =
-    branches.find((b) => b.id === activeBooking?.branch_id)?.name ||
-    activeBooking?.branch_id ||
-    ''
-  const ticketBarber =
-    allBarbers.find((b) => b.id === activeBooking?.barber_id)?.name ||
-    'Kapster'
-  const ticketServiceObj = allServices.find(
-    (s) => s.id === activeBooking?.service_id
-  )
-  const ticketService = ticketServiceObj
-    ? `${ticketServiceObj.name} (Rp ${ticketServiceObj.price.toLocaleString('id-ID')})`
-    : 'Layanan'
-  const ticketDate = activeBooking ? activeBooking.starts_at.slice(0, 10) : ''
-  const ticketTime = activeBooking
-    ? new Date(activeBooking.starts_at).toLocaleTimeString('id-ID', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    })
-    : ''
+  const effectiveLockedBranch = currentCustomer ? lockedActiveBranch : null
 
   const closeMenu = () => setMenuOpen(false)
 
-  const handleNewBooking = () => {
-    // Membuka form pendaftaran baru tanpa membatalkan tiket aktif yang sudah ada
-    setActiveBooking(null)
-    setStep(1)
-    setSelectedBranch('')
-    setSelectedBarber('')
-    setSelectedService('')
-    setSelectedDate(getToday())
-    setSelectedTime('')
-    setCustomerName('')
-    setCustomerPhone('')
-    setCustomerNote('')
-    // Bersihkan memori jika tiket sebelumnya sudah diulas atau selesai
-    try {
-      const savedId = localStorage.getItem('cahaya_customer_active_booking_id')
-      if (savedId) {
-        const found = mockDb.getBookings().find((b) => b.id === savedId)
-        if (
-          found &&
-          (found.has_reviewed ||
-            found.status === 'completed' ||
-            found.status === 'cancelled')
-        ) {
-          localStorage.removeItem('cahaya_customer_active_booking_id')
-        }
-      }
-    } catch {
-      // ignore
-    }
+  const openAuthModal = (
+    mode: 'login' | 'register' = 'login',
+    redirectAfter = false
+  ) => {
+    setAuthMode(mode)
+    setAuthError('')
+    setAuthSuccess('')
+    setRedirectToDashboardAfterAuth(redirectAfter)
+    setAuthModalOpen(true)
   }
 
-  const viewSavedActiveTicket = () => {
-    try {
-      const savedId = localStorage.getItem('cahaya_customer_active_booking_id')
-      if (!savedId) return
-      const found = mockDb.getBookings().find((b) => b.id === savedId)
-      // Hanya buka jika tiket masih aktif atau completed yang belum diulas
-      if (
-        found &&
-        (found.status === 'pending' ||
-          found.status === 'confirmed' ||
-          (found.status === 'completed' && !found.has_reviewed))
-      ) {
-        setActiveBooking(found)
-      } else if (found && (found.has_reviewed || found.status === 'cancelled')) {
-        localStorage.removeItem('cahaya_customer_active_booking_id')
-      }
-    } catch {
-      // ignore
-    }
-  }
-
-  let savedActiveBooking: MockBooking | null = null
-  try {
-    const savedId = localStorage.getItem('cahaya_customer_active_booking_id')
-    if (savedId) {
-      const found = mockDb.getBookings().find((b) => b.id === savedId)
-      // Hanya tampilkan notice tiket aktif jika status pending, confirmed, atau completed BELUM diulas
-      if (
-        found &&
-        (found.status === 'pending' ||
-          found.status === 'confirmed' ||
-          (found.status === 'completed' && !found.has_reviewed))
-      ) {
-        savedActiveBooking = found
-      } else if (found && (found.has_reviewed || found.status === 'cancelled')) {
-        localStorage.removeItem('cahaya_customer_active_booking_id')
-      }
-    }
-  } catch {
-    savedActiveBooking = null
-  }
-
-  const handleSearchTicket = (e: FormEvent) => {
+  const handleBookingCtaClick = (
+    e: MouseEvent<HTMLAnchorElement | HTMLButtonElement>,
+    branchId?: string
+  ) => {
     e.preventDefault()
-    setTicketSearchError('')
-
-    const found = mockDb.findBookingByCodeOrPhone(ticketSearchQuery)
-    if (found) {
-      setActiveBooking(found)
-      // Hanya simpan ke memori aktif perangkat jika tiket masih butuh perhatian (pending, confirmed, atau belum diulas)
-      if (
-        found.status === 'pending' ||
-        found.status === 'confirmed' ||
-        (found.status === 'completed' && !found.has_reviewed)
-      ) {
-        localStorage.setItem('cahaya_customer_active_booking_id', found.id)
-      } else {
-        localStorage.removeItem('cahaya_customer_active_booking_id')
+    closeMenu()
+    if (branchId) {
+      const targetBr = branches.find((b) => b.id === branchId)
+      if (targetBr && targetBr.booking_enabled === false) {
+        void showAlert({
+          title: 'Cabang Sedang Tutup',
+          message: `Maaf, booking pelanggan untuk Cabang ${targetBr.name} sedang dinonaktifkan sementara.\nAlasan: ${
+            targetBr.closed_reason || 'Cabang sedang tutup'
+          }`,
+          type: 'warning',
+        })
+        return
       }
-      setTicketModalOpen(false)
-      setTicketSearchQuery('')
+      try {
+        sessionStorage.setItem('cahaya_preselected_branch', branchId)
+      } catch {
+        // ignore
+      }
+    }
 
-      // Scroll ke bagian booking
+    if (!currentCustomer) {
+      openAuthModal('login', true)
+      return
+    }
+
+    navigate('/dashboard')
+  }
+
+  const handleCustomerLogin = async (e: FormEvent) => {
+    e.preventDefault()
+    setAuthError('')
+    setAuthSuccess('')
+    setAuthSubmitting(true)
+    try {
+      const loggedProfile = await supabaseDb.signInWithEmail(authEmail, authPassword)
+      if (loggedProfile.role !== 'customer') {
+        await supabaseDb.signOut()
+        throw new Error('Akun staf (Admin/Owner/Kapster) tidak dapat login di form pelanggan.')
+      }
+      await refreshProfile()
+      setAuthSuccess(`Selamat datang kembali, ${loggedProfile.full_name}!`)
       setTimeout(() => {
-        const el = document.getElementById('booking')
-        if (el) el.scrollIntoView({ behavior: 'smooth' })
-      }, 100)
-    } else {
-      setTicketSearchError(
-        'Tiket tidak ditemukan. Pastikan Kode Booking (contoh: CB-MN-261115-99) atau Nomor WhatsApp sudah benar.'
-      )
-    }
-  }
-
-  const handleReviewSubmit = (e: FormEvent) => {
-    e.preventDefault()
-    if (!activeBooking) return
-
-    setReviewError('')
-    setSubmittingReview(true)
-    try {
-      const res = mockDb.submitBookingReview(
-        activeBooking.id,
-        reviewRating,
-        reviewComment
-      )
-      setActiveBooking(res.booking)
-      setCustomerReviews(mockDb.getReviews())
-      setReviewComment('')
-
-      // LANGSUNG BERSIHKAN MEMORI AKTIF:
-      // Ulasan telah terkirim dan tiket telah tuntas 100%.
-      // Saat refresh atau membuat booking baru, tiket lama tidak akan di-notice lagi.
-      localStorage.removeItem('cahaya_customer_active_booking_id')
+        setAuthModalOpen(false)
+        setAuthSuccess('')
+        if (redirectToDashboardAfterAuth) {
+          setRedirectToDashboardAfterAuth(false)
+          navigate('/dashboard')
+        }
+      }, 650)
     } catch (err) {
-      setReviewError(
-        err instanceof Error ? err.message : 'Gagal mengirim ulasan.'
-      )
+      setAuthError(err instanceof Error ? err.message : 'Gagal login.')
     } finally {
-      setSubmittingReview(false)
+      setAuthSubmitting(false)
     }
   }
 
-  const nextStep = () => {
-    setStep((previous) => Math.min(previous + 1, 4))
+  const handleCustomerRegister = async (e: FormEvent) => {
+    e.preventDefault()
+    setAuthError('')
+    setAuthSuccess('')
+    setAuthSubmitting(true)
+    try {
+      const res = await supabaseDb.signUpCustomer({
+        name: authName,
+        email: authEmail,
+        phone: authPhone,
+        password: authPassword,
+      })
+
+      if (res.needsEmailConfirmation) {
+        setAuthSuccess(
+          'Pendaftaran berhasil! Silakan cek inbox email Anda untuk konfirmasi akun sebelum masuk.'
+        )
+        setAuthMode('login')
+        setAuthPassword('')
+        return
+      }
+
+      await refreshProfile()
+      setAuthSuccess(
+        `Pendaftaran berhasil! Selamat datang, ${res.profile?.full_name || authName}.`
+      )
+      setTimeout(() => {
+        setAuthModalOpen(false)
+        setAuthSuccess('')
+        if (redirectToDashboardAfterAuth) {
+          setRedirectToDashboardAfterAuth(false)
+          navigate('/dashboard')
+        }
+      }, 750)
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Gagal mendaftar.')
+    } finally {
+      setAuthSubmitting(false)
+    }
   }
 
-  const previousStep = () => {
-    setStep((previous) => Math.max(previous - 1, 1))
-  }
-
-  const handleConfirmation = () => {
-    if (
-      !customerName.trim() ||
-      !customerPhone.trim() ||
-      !selectedBranch ||
-      !selectedBarber ||
-      !selectedService ||
-      !selectedDate ||
-      !selectedTime
-    ) {
-      alert('Mohon lengkapi seluruh data booking.')
-      return
+  const handleCustomerLogout = async () => {
+    try {
+      await signOut()
+      localStorage.removeItem('cahaya_customer_active_booking_id')
+      setAuthPassword('')
+    } catch (err) {
+      console.error('Logout error:', err)
     }
-
-    // 1. Validasi Bentrok Jadwal Kapster (Slot Collision)
-    if (isSlotBooked(selectedTime)) {
-      alert(
-        `JADWAL TIDAK TERSEDIA!\n\n` +
-        `Mohon maaf, jadwal kapster ${currentBarber?.name || ''} pada ${selectedDate} pukul ${selectedTime} WIB baru saja dipesan oleh pelanggan lain atau bertabrakan dengan reservasi aktif.\n\n` +
-        `Silakan kembali ke Langkah 3 untuk memilih jam lain.`
-      )
-      setStep(3)
-      setSelectedTime('')
-      return
-    }
-
-    // 2. Validasi Bentrok: Cek apakah No. HP atau Nama sedang ada booking aktif
-    const cleanPhone = customerPhone.replace(/\D/g, '')
-    const allBookings = mockDb.getBookings()
-    const conflictBooking = allBookings.find((b) => {
-      const bPhone = b.customer_phone.replace(/\D/g, '')
-      const isSamePhone = cleanPhone && bPhone === cleanPhone
-      const isSameName =
-        b.customer_name.trim().toLowerCase() === customerName.trim().toLowerCase()
-      return (
-        (isSamePhone || isSameName) &&
-        (b.status === 'pending' || b.status === 'confirmed')
-      )
-    })
-
-    if (conflictBooking) {
-      alert(
-        `PERINGATAN: RESERVASI MASIH AKTIF!\n\n` +
-        `Nomor WhatsApp (${customerPhone}) atau nama "${customerName}" saat ini masih memiliki jadwal reservasi aktif dengan Kode: ${conflictBooking.booking_code}.\n\n` +
-        `Sistem akan menampilkan tiket reservasi aktif Anda.`
-      )
-      localStorage.setItem('cahaya_customer_active_booking_id', conflictBooking.id)
-      setActiveBooking(conflictBooking)
-      return
-    }
-
-    // 3. Simpan ke local mock repository
-    const newBooking = mockDb.addCustomerBooking({
-      customer_name: customerName.trim(),
-      customer_phone: customerPhone.trim(),
-      customer_note: customerNote.trim() || null,
-      branch_id: selectedBranch,
-      barber_id: selectedBarber,
-      service_id: selectedService,
-      starts_at: `${selectedDate}T${selectedTime}:00`,
-    })
-
-    localStorage.setItem('cahaya_customer_active_booking_id', newBooking.id)
-    setActiveBooking(newBooking)
-    setBookingsVersion((v) => v + 1)
   }
 
   return (
     <main>
-
       {/* ======================================
-          NAVBAR
+          NAVBAR PUBLIK RAPI
       ====================================== */}
 
       <motion.header
@@ -596,18 +352,132 @@ function CustomerHome() {
           <a href="#reviews" onClick={closeMenu}>Ulasan</a>
           <a href="#contact" onClick={closeMenu}>Kontak</a>
 
-          <a
-            href="#booking"
-            className="mobile-booking"
-            onClick={closeMenu}
-          >
-            Booking Sekarang →
-          </a>
+          {currentCustomer ? (
+            <>
+              <Link
+                to="/dashboard"
+                className="mobile-booking"
+                onClick={closeMenu}
+              >
+                Dashboard ({currentCustomer.name}) →
+              </Link>
+              <button
+                type="button"
+                className="mobile-nav-action"
+                onClick={() => {
+                  closeMenu()
+                  void handleCustomerLogout()
+                }}
+                style={{ color: '#ef4444' }}
+              >
+                Keluar Akun
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="mobile-nav-action"
+                onClick={() => {
+                  closeMenu()
+                  openAuthModal('login', false)
+                }}
+                style={{ color: '#c9a66b' }}
+              >
+                Login Pelanggan
+              </button>
+              <a
+                href="#booking"
+                className="mobile-booking"
+                onClick={(e) => handleBookingCtaClick(e)}
+              >
+                Booking Sekarang →
+              </a>
+            </>
+          )}
         </nav>
 
-        <a href="#booking" className="button button-small desktop-booking">
-          Booking Sekarang
-        </a>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          {currentCustomer ? (
+            <div className="desktop-booking desktop-customer-pill">
+              <Link
+                to="/dashboard"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  textDecoration: 'none',
+                  color: '#f5eee5',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                }}
+                title="Buka Dashboard Pelanggan"
+              >
+                <span
+                  style={{
+                    width: '24px',
+                    height: '24px',
+                    borderRadius: '50%',
+                    background: '#c9a66b',
+                    color: '#1a120b',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '11px',
+                    fontWeight: 800,
+                  }}
+                >
+                  {currentCustomer.name.charAt(0).toUpperCase()}
+                </span>
+                <span>{currentCustomer.name}</span>
+              </Link>
+
+              <Link
+                to="/dashboard"
+                className="button button-small"
+                style={{ padding: '6px 12px', fontSize: '11px' }}
+              >
+                Dashboard Booking
+              </Link>
+
+              <button
+                type="button"
+                onClick={handleCustomerLogout}
+                style={{
+                  background: 'rgba(239, 68, 68, 0.12)',
+                  border: '1px solid rgba(239, 68, 68, 0.35)',
+                  borderRadius: '6px',
+                  color: '#f87171',
+                  fontSize: '11px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  padding: '6px 10px',
+                }}
+              >
+                Keluar
+              </button>
+            </div>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="button button-outline button-small desktop-booking"
+                onClick={() => openAuthModal('login', false)}
+                style={{ fontSize: '12px', padding: '7px 14px', borderColor: '#c9a66b' }}
+              >
+                Login Pelanggan
+              </button>
+
+              <a
+                href="#booking"
+                className="button button-small desktop-booking"
+                onClick={(e) => handleBookingCtaClick(e)}
+              >
+                Booking Sekarang
+              </a>
+            </>
+          )}
+        </div>
 
         <button
           type="button"
@@ -651,17 +521,27 @@ function CustomerHome() {
           </motion.p>
 
           <motion.div className="hero-actions" variants={fadeUp}>
-            <a href="#booking" className="button">
+            <a
+              href="#booking"
+              className="button"
+              onClick={(e) => handleBookingCtaClick(e)}
+            >
               Booking Sekarang <span>→</span>
             </a>
 
-            <button
-              type="button"
-              className="button button-outline"
-              onClick={() => setTicketModalOpen(true)}
-            >
-              🔍 Cek Tiket
-            </button>
+            {currentCustomer ? (
+              <Link to="/dashboard" className="button button-outline">
+                📅 Buka Dashboard Saya
+              </Link>
+            ) : (
+              <button
+                type="button"
+                className="button button-outline"
+                onClick={() => openAuthModal('register', true)}
+              >
+                Daftar Pelanggan
+              </button>
+            )}
           </motion.div>
 
           <motion.div className="hero-note" variants={fadeUp}>
@@ -684,9 +564,7 @@ function CustomerHome() {
               <p>BARBER SHOP</p>
             </div>
 
-            <div className="visual-bottom">
-              EST. CAHAYA BARBER
-            </div>
+            <div className="visual-bottom">EST. CAHAYA BARBER</div>
           </div>
         </motion.div>
       </section>
@@ -695,86 +573,106 @@ function CustomerHome() {
           INTRO
       ====================================== */}
 
-      <motion.section
-        className="intro-strip"
-        variants={stagger}
-        initial="hidden"
-        whileInView="visible"
-        viewport={viewportSettings}
-      >
+      <section className="intro-strip">
         {[
-          ['3 CABANG', 'Lokasi pilihanmu'],
-          ['PROFESSIONAL', 'Pelayanan berkualitas'],
-          ['YOUR STYLE', 'Gaya sesuai karaktermu'],
+          ['3 CABANG KUNINGAN', 'Manislor · Jalaksana · Veteran'],
+          ['BUKA SETIAP HARI', '09.00 – 21.00 WIB'],
+          ['MULTI-LAYANAN ONLINE', 'Booking cepat tanpa antre lama'],
         ].map(([title, description]) => (
-          <motion.div key={title} variants={fadeUp}>
+          <div key={title}>
             <strong>{title}</strong>
             <span>{description}</span>
-          </motion.div>
+          </div>
         ))}
-      </motion.section>
+      </section>
 
       {/* ======================================
-          BRANCHES
+          BRANCHES (DENGAN ALAMAT, JAM BUKA & MAPS)
       ====================================== */}
 
       <section className="section" id="branches">
-        <motion.div
-          className="section-heading"
-          variants={stagger}
-          initial="hidden"
-          whileInView="visible"
-          viewport={viewportSettings}
-        >
-          <motion.span className="eyebrow" variants={fadeUp}>
-            OUR LOCATIONS
-          </motion.span>
+        <div className="section-heading">
+          <span className="eyebrow">OUR LOCATIONS</span>
 
-          <motion.h2 variants={fadeUp}>
-            Pilih Cabang Favoritmu
-          </motion.h2>
+          <h2>Pilih Cabang &amp; Lokasi Kami</h2>
 
-          <motion.p variants={fadeUp}>
-            Pilih lokasi Cahaya Barber yang paling dekat
-            dan sesuai dengan kebutuhanmu.
-          </motion.p>
-        </motion.div>
+          <p>
+            Kunjungi cabang Cahaya Barber terdekat di Kabupaten Kuningan.
+            Lihat alamat lengkap, jam operasional, dan status booking aktif saat ini.
+          </p>
+        </div>
 
-        <motion.div
-          className="branch-grid"
-          variants={stagger}
-          initial="hidden"
-          whileInView="visible"
-          viewport={viewportSettings}
-        >
-          {branches.map((branch, index) => (
-            <motion.article
-              className="branch-card"
-              key={branch.id}
-              variants={fadeUp}
-            >
-              <div className="branch-number">0{index + 1}</div>
-              <div className="branch-icon">⌖</div>
+        {loadingPublicData && branches.length === 0 ? (
+          <div style={{ textAlign: 'center', color: '#998a7b', padding: '24px 0', fontSize: '13px' }}>
+            Memuat daftar cabang Cahaya Barber...
+          </div>
+        ) : (
+          <div className="branch-grid">
+            {branches.map((branch, index) => {
+              const isClosed = branch.booking_enabled === false
+              const meta = getBranchMeta(branch)
+              const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(meta.mapQuery)}`
+              return (
+                <article
+                  className="branch-card"
+                  key={branch.id}
+                  style={isClosed ? { opacity: 0.78, borderColor: '#5b2b2b' } : undefined}
+                >
+                  <div className="branch-number">0{index + 1}</div>
+                  <div className="branch-icon">{isClosed ? '⛔' : '⌖'}</div>
 
-              <span className="card-label">CAHAYA BARBER</span>
+                  <div>
+                    <span className={`branch-status-pill ${isClosed ? 'closed' : 'open'}`}>
+                      {isClosed ? '● TUTUP SEMENTARA' : '● BOOKING TERSEDIA'}
+                    </span>
+                  </div>
 
-              <h3>{branch.name}</h3>
-              <p>{branch.description}</p>
+                  <h3>Cabang {branch.name}</h3>
+                  <p>{branch.description}</p>
 
-              <div className="branch-location">
-                ⌖ {branch.location}
-              </div>
+                  <div className="branch-meta-list">
+                    <div>
+                      <strong style={{ color: 'var(--gold-light)' }}>Alamat:</strong>{' '}
+                      {meta.address}
+                    </div>
+                    <div>
+                      <strong style={{ color: 'var(--gold-light)' }}>Jam Buka:</strong>{' '}
+                      {meta.hours}
+                    </div>
+                  </div>
 
-              <a
-                href="#booking"
-                className="text-link"
-                onClick={() => setSelectedBranch(branch.id)}
-              >
-                Pilih Cabang <span>→</span>
-              </a>
-            </motion.article>
-          ))}
-        </motion.div>
+                  <div className="branch-actions-row">
+                    {isClosed ? (
+                      <span
+                        className="text-link"
+                        style={{ color: '#f87171', cursor: 'not-allowed', opacity: 0.9 }}
+                      >
+                        Booking Tutup ({branch.closed_reason || 'Sementara'})
+                      </span>
+                    ) : (
+                      <a
+                        href="#booking"
+                        className="text-link"
+                        onClick={(e) => handleBookingCtaClick(e, branch.id)}
+                      >
+                        Booking Cabang Ini <span>→</span>
+                      </a>
+                    )}
+
+                    <a
+                      href={mapUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="branch-map-link"
+                    >
+                      📍 Lihat Maps ↗
+                    </a>
+                  </div>
+                </article>
+              )
+            })}
+          </div>
+        )}
       </section>
 
       {/* ======================================
@@ -782,959 +680,577 @@ function CustomerHome() {
       ====================================== */}
 
       <section className="services-section" id="services">
-        <motion.div
-          className="section-heading"
-          variants={stagger}
-          initial="hidden"
-          whileInView="visible"
-          viewport={viewportSettings}
-        >
-          <motion.span className="eyebrow" variants={fadeUp}>
-            OUR SERVICES
-          </motion.span>
+        <div className="section-heading">
+          <span className="eyebrow">OUR SERVICES</span>
 
-          <motion.h2 variants={fadeUp}>
-            Layanan Kami
-          </motion.h2>
+          <h2>Layanan Kami</h2>
 
-          <motion.p variants={fadeUp}>
-            Berbagai pilihan layanan untuk menunjang
-            penampilan dan kepercayaan dirimu.
-          </motion.p>
-        </motion.div>
+          <p>
+            Berbagai pilihan layanan grooming profesional. Anda bisa memilih lebih dari
+            1 layanan sekaligus dalam satu kali reservasi.
+          </p>
+        </div>
 
-        <motion.div
-          className="service-grid"
-          variants={stagger}
-          initial="hidden"
-          whileInView="visible"
-          viewport={viewportSettings}
-        >
-          {services.map((service, index) => (
-            <motion.article
-              className="service-card"
-              key={service.id}
-              variants={fadeUp}
-            >
-              <span className="service-number">0{index + 1}</span>
-              <h3>{service.name}</h3>
-              <p>{service.description}</p>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '16px' }}>
-                <span className="service-time">
-                  {service.time} menit
-                </span>
-                <strong style={{ color: 'var(--gold)', fontSize: '15px' }}>
-                  Rp {service.price.toLocaleString('id-ID')}
-                </strong>
-              </div>
-            </motion.article>
-          ))}
-        </motion.div>
+        {loadingPublicData && services.length === 0 ? (
+          <div style={{ textAlign: 'center', color: '#998a7b', padding: '24px 0', fontSize: '13px' }}>
+            Memuat daftar layanan grooming...
+          </div>
+        ) : services.length === 0 ? (
+          <div style={{ textAlign: 'center', color: '#998a7b', padding: '24px 0', fontSize: '13px' }}>
+            Daftar layanan belum tersedia saat ini.
+          </div>
+        ) : (
+          <div className="service-grid">
+            {services.map((service, index) => (
+              <article className="service-card" key={service.id}>
+                <span className="service-number">0{index + 1}</span>
+                <h3>{service.name}</h3>
+                <p>{service.description}</p>
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    marginTop: '16px',
+                  }}
+                >
+                  <span className="service-time">⏱ {service.time} menit</span>
+                  <strong style={{ color: 'var(--gold)', fontSize: '15px' }}>
+                    Rp {service.price.toLocaleString('id-ID')}
+                  </strong>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* ======================================
-          BOOKING SECTION
+          KENAPA MEMILIH CAHAYA BARBER
       ====================================== */}
 
-      <section className="booking-section" id="booking">
-        <div className="booking-container">
+      <section className="section" id="why-us">
+        <div className="section-heading">
+          <span className="eyebrow">THE CAHAYA STANDARD</span>
+          <h2>Kenapa Memilih Kami?</h2>
+          <p>
+            Standar pelayanan rapi, tepat waktu, dan nyaman di seluruh cabang Cahaya Barber.
+          </p>
+        </div>
 
-          <div className="booking-heading">
-            <span className="eyebrow">ONLINE RESERVATION</span>
-            <h2>Book Your Experience</h2>
+        <div className="features-grid">
+          <article className="feature-card">
+            <div className="feature-card-icon">✂</div>
+            <h3>Kapster Berpengalaman</h3>
             <p>
-              Jadwalkan kunjunganmu bersama Cahaya Barber
-              dengan mudah dan praktis.
+              Didukung 6 kapster terlatih di cabang Manislor, Jalaksana, dan Veteran sesuai
+              gaya potongan pilihan Anda.
             </p>
-          </div>
-
-          {!activeBooking ? (
-            <div className="booking-card">
-
-              {/* PROGRESS */}
-
-              <div className="booking-progress">
-                {[1, 2, 3, 4].map((number) => (
-                  <div
-                    className={`progress-item ${step >= number ? 'active' : ''
-                      }`}
-                    key={number}
-                  >
-                    <div className="progress-circle">
-                      {step > number ? '✓' : number}
-                    </div>
-
-                    <span>
-                      {[
-                        'Cabang',
-                        'Layanan',
-                        'Jadwal',
-                        'Data',
-                      ][number - 1]}
-                    </span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="booking-divider" />
-
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={step}
-                  className="booking-step"
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -20 }}
-                  transition={{ duration: 0.25 }}
-                >
-
-                  {/* STEP 1 */}
-
-                  {step === 1 && (
-                    <>
-                      {savedActiveBooking && (
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            padding: '12px 16px',
-                            background: '#221a11',
-                            border: '1px solid #c9a66b55',
-                            borderRadius: '8px',
-                            marginBottom: '20px',
-                            gap: '12px',
-                          }}
-                        >
-                          <div>
-                            <span style={{ color: '#c9a66b', fontSize: '10px', fontWeight: 'bold', letterSpacing: '1px' }}>
-                              ✦ TIKET AKTIF DITEMUKAN
-                            </span>
-                            <div style={{ color: '#eee', fontSize: '12px', marginTop: '2px' }}>
-                              Kode: <strong>{savedActiveBooking.booking_code}</strong> ({savedActiveBooking.customer_name})
-                            </div>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={viewSavedActiveTicket}
-                            style={{
-                              padding: '6px 12px',
-                              background: '#c9a66b',
-                              border: 'none',
-                              borderRadius: '4px',
-                              color: '#111',
-                              fontSize: '11px',
-                              fontWeight: 'bold',
-                              cursor: 'pointer',
-                              whiteSpace: 'nowrap',
-                            }}
-                          >
-                            Lihat Tiket →
-                          </button>
-                        </div>
-                      )}
-
-                      <span className="step-label">STEP 01</span>
-                      <h3>Pilih Cabang</h3>
-                      <p className="step-description">
-                        Di cabang mana kamu ingin mendapatkan layanan?
-                      </p>
-
-                      <div className="booking-option-grid">
-                        {branches.map((branch) => (
-                          <button
-                            type="button"
-                            key={branch.id}
-                            className={`booking-option ${selectedBranch === branch.id ? 'selected' : ''
-                              }`}
-                            onClick={() => {
-                              setSelectedBranch(branch.id)
-                              setSelectedBarber('')
-                              setSelectedTime('')
-                            }}
-                          >
-                            <span className="option-icon">⌖</span>
-                            <strong>{branch.name}</strong>
-                            <small>{branch.location}</small>
-                            {selectedBranch === branch.id && (
-                              <span className="option-check">✓</span>
-                            )}
-                          </button>
-                        ))}
-                      </div>
-
-                      <h3 className="substep-title">Pilih Kapster</h3>
-                      <p className="step-description">
-                        {currentBranch
-                          ? `Pilih kapster yang bertugas di Cabang ${currentBranch.name}.`
-                          : 'Pilih cabang terlebih dahulu untuk melihat kapster yang bertugas.'}
-                      </p>
-
-                      {!selectedBranch ? (
-                        <div
-                          style={{
-                            padding: '16px',
-                            background: 'rgba(255, 255, 255, 0.03)',
-                            border: '1px dashed #443527',
-                            borderRadius: '8px',
-                            color: '#998a7b',
-                            fontSize: '13px',
-                            textAlign: 'center',
-                          }}
-                        >
-                          Pilih salah satu cabang di atas terlebih dahulu.
-                        </div>
-                      ) : availableBarbers.length === 0 ? (
-                        <div
-                          style={{
-                            padding: '16px',
-                            background: 'rgba(255, 255, 255, 0.03)',
-                            border: '1px dashed #443527',
-                            borderRadius: '8px',
-                            color: '#c69b64',
-                            fontSize: '13px',
-                            textAlign: 'center',
-                          }}
-                        >
-                          Saat ini belum ada kapster aktif yang bertugas di cabang ini.
-                        </div>
-                      ) : (
-                        <div className="booking-option-grid">
-                          {availableBarbers.map((barber) => (
-                            <button
-                              type="button"
-                              key={barber.id}
-                              className={`booking-option barber-option ${selectedBarber === barber.id ? 'selected' : ''
-                                }`}
-                              onClick={() => {
-                                setSelectedBarber(barber.id)
-                                setSelectedTime('')
-                              }}
-                            >
-                              <span className="option-icon">♙</span>
-                              <strong>{barber.name}</strong>
-                              <small>
-                                {barber.description || `Kapster Cabang ${currentBranch?.name}`}
-                              </small>
-                              {selectedBarber === barber.id && (
-                                <span className="option-check">✓</span>
-                              )}
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </>
-                  )}
-
-                  {/* STEP 2 */}
-
-                  {step === 2 && (
-                    <>
-                      <span className="step-label">STEP 02</span>
-                      <h3>Pilih Layanan</h3>
-                      <p className="step-description">
-                        Tentukan layanan yang ingin kamu nikmati.
-                      </p>
-
-                      <div className="booking-service-list">
-                        {services.map((service) => (
-                          <button
-                            type="button"
-                            key={service.id}
-                            className={`booking-service-option ${selectedService === service.id ? 'selected' : ''
-                              }`}
-                            onClick={() => {
-                              setSelectedService(service.id)
-                              setSelectedTime('')
-                            }}
-                          >
-                            <div>
-                              <strong>{service.name}</strong>
-                              <small>{service.description}</small>
-                              <span style={{ color: 'var(--gold)', fontWeight: 600 }}>
-                                {service.time} menit · Rp {service.price.toLocaleString('id-ID')}
-                              </span>
-                            </div>
-
-                            <span className="service-radio">
-                              {selectedService === service.id ? '✓' : ''}
-                            </span>
-                          </button>
-                        ))}
-                      </div>
-                    </>
-                  )}
-
-                  {/* STEP 3 */}
-
-                  {step === 3 && (
-                    <>
-                      <span className="step-label">STEP 03</span>
-                      <h3>Pilih Jadwal</h3>
-                      <p className="step-description">
-                        Tentukan tanggal dan waktu kunjunganmu.
-                      </p>
-
-                      <label className="booking-label" htmlFor="booking-date">
-                        Tanggal Booking
-                      </label>
-
-                      <input
-                        id="booking-date"
-                        className="booking-input"
-                        type="date"
-                        min={getToday()}
-                        value={selectedDate}
-                        onChange={(event) => {
-                          setSelectedDate(event.target.value)
-                          setSelectedTime('')
-                        }}
-                      />
-
-                      <label className="booking-label">
-                        Pilih Waktu
-                      </label>
-
-                      <div className="time-grid">
-                        {availableTimes.map((time) => {
-                          const booked = isSlotBooked(time)
-                          const isSelected = selectedTime === time
-                          return (
-                            <button
-                              type="button"
-                              key={time}
-                              disabled={booked}
-                              className={`time-option ${isSelected ? 'selected' : ''} ${booked ? 'booked' : ''}`}
-                              onClick={() => {
-                                if (!booked) setSelectedTime(time)
-                              }}
-                              title={
-                                booked
-                                  ? `Jadwal pukul ${time} WIB sudah terisi`
-                                  : `Pilih pukul ${time} WIB`
-                              }
-                            >
-                              <span className="time-text">{time}</span>
-                              {booked && <span className="time-status-badge">Penuh</span>}
-                            </button>
-                          )
-                        })}
-                      </div>
-
-                      <div className="booking-notice">
-                        <span>ⓘ</span>
-                        <p>
-                          Jam operasional 10.00–21.00 WIB. Slot bertanda{' '}
-                          <strong style={{ color: '#e07a5f' }}>Penuh</strong> telah
-                          direservasi oleh pelanggan lain. Durasi layanan{' '}
-                          <strong>{currentService?.time ?? 30} menit</strong>.
-                        </p>
-                      </div>
-                    </>
-                  )}
-
-                  {/* STEP 4 */}
-
-                  {step === 4 && (
-                    <>
-                      <span className="step-label">STEP 04</span>
-                      <h3>Data Pelanggan</h3>
-                      <p className="step-description">
-                        Masukkan data untuk menyelesaikan pemesanan.
-                      </p>
-
-                      <label className="booking-label" htmlFor="customer-name">
-                        Nama Lengkap
-                      </label>
-
-                      <input
-                        id="customer-name"
-                        className="booking-input"
-                        type="text"
-                        placeholder="Masukkan nama lengkap"
-                        value={customerName}
-                        onChange={(event) => setCustomerName(event.target.value)}
-                      />
-
-                      <label className="booking-label" htmlFor="customer-phone">
-                        Nomor WhatsApp
-                      </label>
-
-                      <input
-                        id="customer-phone"
-                        className="booking-input"
-                        type="tel"
-                        placeholder="Contoh: 081234567890"
-                        value={customerPhone}
-                        onChange={(event) => setCustomerPhone(event.target.value)}
-                      />
-
-                      <label className="booking-label" htmlFor="customer-note">
-                        Catatan Tambahan
-                      </label>
-
-                      <textarea
-                        id="customer-note"
-                        className="booking-input booking-textarea"
-                        placeholder="Contoh: ingin potongan rambut tertentu..."
-                        rows={4}
-                        value={customerNote}
-                        onChange={(event) => setCustomerNote(event.target.value)}
-                      />
-
-                      <div className="booking-summary">
-                        <h4>Ringkasan Booking</h4>
-
-                        <div><span>Cabang</span><strong>{currentBranch?.name}</strong></div>
-                        <div><span>Kapster</span><strong>{currentBarber?.name}</strong></div>
-                        <div><span>Layanan</span><strong>{currentService ? `${currentService.name} (Rp ${currentService.price.toLocaleString('id-ID')})` : '-'}</strong></div>
-                        <div><span>Tanggal</span><strong>{selectedDate}</strong></div>
-                        <div><span>Waktu</span><strong>{selectedTime} WIB</strong></div>
-                        <div><span>Durasi</span><strong>{currentService?.time} menit</strong></div>
-                        <div><span>Nama</span><strong>{customerName || '-'}</strong></div>
-                        <div><span>WhatsApp</span><strong>{customerPhone || '-'}</strong></div>
-                      </div>
-                    </>
-                  )}
-
-                </motion.div>
-              </AnimatePresence>
-
-              {/* NAVIGATION BUTTONS */}
-
-              <div className="booking-navigation">
-                {step > 1 && (
-                  <button
-                    type="button"
-                    className="booking-back"
-                    onClick={previousStep}
-                  >
-                    ← Kembali
-                  </button>
-                )}
-
-                {step < 4 ? (
-                  <button
-                    type="button"
-                    className="booking-next"
-                    disabled={
-                      (step === 1 && (!selectedBranch || !selectedBarber)) ||
-                      (step === 2 && !selectedService) ||
-                      (step === 3 &&
-                        (!selectedDate || !selectedTime || isSlotBooked(selectedTime)))
-                    }
-                    onClick={nextStep}
-                  >
-                    Lanjutkan →
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className="booking-next"
-                    disabled={!customerName.trim() || !customerPhone.trim()}
-                    onClick={handleConfirmation}
-                  >
-                    Konfirmasi Booking →
-                  </button>
-                )}
-              </div>
-
-            </div>
-          ) : (
-            <motion.div
-              className="booking-success"
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-            >
-              <div className="success-icon">✓</div>
-              <span className="eyebrow">RESERVASI AKTIF PERANGKAT ANDA</span>
-              <h3>Kode Booking: {activeBooking.booking_code}</h3>
-
-              <div style={{ margin: '8px 0 16px' }}>
-                <span
-                  style={{
-                    padding: '5px 14px',
-                    borderRadius: '20px',
-                    fontSize: '11px',
-                    fontWeight: 700,
-                    letterSpacing: '1px',
-                    textTransform: 'uppercase',
-                    background:
-                      activeBooking.status === 'completed'
-                        ? '#2e7d32'
-                        : activeBooking.status === 'confirmed'
-                        ? '#2e7d32'
-                        : '#c9a66b',
-                    color: '#fff',
-                  }}
-                >
-                  Status:{' '}
-                  {activeBooking.status === 'completed'
-                    ? 'Layanan Selesai ✓'
-                    : activeBooking.status === 'confirmed'
-                    ? 'Terkonfirmasi (Siap Datang)'
-                    : 'Menunggu Konfirmasi Admin'}
-                </span>
-              </div>
-
-              <p>
-                Halo, <strong>{activeBooking.customer_name}</strong>. Sistem mengenali tiket reservasi aktif Anda pada perangkat ini.
-              </p>
-
-              <div className="booking-summary">
-                <div><span>Kode Booking</span><strong>{activeBooking.booking_code}</strong></div>
-                <div><span>Cabang</span><strong>{ticketBranch}</strong></div>
-                <div><span>Kapster</span><strong>{ticketBarber}</strong></div>
-                <div><span>Layanan</span><strong>{ticketService}</strong></div>
-                <div><span>Tanggal</span><strong>{ticketDate}</strong></div>
-                <div><span>Waktu</span><strong>{ticketTime} WIB</strong></div>
-                <div><span>WhatsApp</span><strong>{activeBooking.customer_phone}</strong></div>
-                {activeBooking.customer_note && (
-                  <div><span>Catatan</span><strong style={{ fontStyle: 'italic' }}>"{activeBooking.customer_note}"</strong></div>
-                )}
-              </div>
-
-              {/* REVIEW SECTION WHEN COMPLETED */}
-              {activeBooking.status === 'completed' && (
-                <div
-                  style={{
-                    marginTop: '24px',
-                    padding: '24px 20px',
-                    background: 'rgba(28, 21, 16, 0.85)',
-                    border: '1px solid #57402b',
-                    borderRadius: '8px',
-                    textAlign: 'center',
-                  }}
-                >
-                  {!activeBooking.has_reviewed ? (
-                    <form onSubmit={handleReviewSubmit}>
-                      <span className="eyebrow" style={{ color: 'var(--gold-light)' }}>
-                        FEEDBACK LAYANAN
-                      </span>
-                      <h4
-                        style={{
-                          margin: '8px 0 6px',
-                          fontSize: '18px',
-                          color: '#f5eee5',
-                        }}
-                      >
-                        Bagaimana Pengalaman Cukurmu?
-                      </h4>
-                      <p
-                        style={{
-                          color: '#b7a797',
-                          fontSize: '13px',
-                          marginBottom: '16px',
-                        }}
-                      >
-                        Beri rating dan ulasan untuk Mas <strong>{ticketBarber}</strong> di Cabang{' '}
-                        <strong>{ticketBranch}</strong>.
-                      </p>
-
-                      <StarRatingInput
-                        value={reviewRating}
-                        onChange={setReviewRating}
-                      />
-
-                      <div style={{ textAlign: 'left', marginTop: '10px' }}>
-                        <label
-                          style={{
-                            color: '#b7a797',
-                            fontSize: '11px',
-                            display: 'block',
-                            marginBottom: '6px',
-                          }}
-                        >
-                          Pesan atau Masukan (Opsional):
-                        </label>
-                        <textarea
-                          rows={3}
-                          placeholder="Tuliskan pengalaman atau pesan tambahan di sini (opsional)..."
-                          value={reviewComment}
-                          onChange={(e) => setReviewComment(e.target.value)}
-                          style={{
-                            width: '100%',
-                            padding: '12px 14px',
-                            background: '#100d0b',
-                            border: '1px solid #57402b',
-                            borderRadius: '6px',
-                            color: '#f5eee5',
-                            fontSize: '13px',
-                            fontFamily: 'inherit',
-                            resize: 'vertical',
-                            outline: 'none',
-                            boxSizing: 'border-box',
-                          }}
-                        />
-                      </div>
-
-                      {reviewError && (
-                        <div
-                          style={{
-                            color: '#ef4444',
-                            fontSize: '12px',
-                            marginTop: '8px',
-                          }}
-                        >
-                          {reviewError}
-                        </div>
-                      )}
-
-                      <button
-                        type="submit"
-                        className="booking-next"
-                        style={{ width: '100%', marginTop: '16px' }}
-                        disabled={submittingReview}
-                      >
-                        {submittingReview
-                          ? 'Mengirim Ulasan...'
-                          : 'Kirim Ulasan ★'}
-                      </button>
-                    </form>
-                  ) : (
-                    <div>
-                      <div
-                        style={{
-                          fontSize: '28px',
-                          color: '#25D366',
-                          marginBottom: '8px',
-                        }}
-                      >
-                        ✓
-                      </div>
-                      <h4
-                        style={{
-                          margin: '0 0 6px',
-                          color: '#f5eee5',
-                          fontSize: '18px',
-                        }}
-                      >
-                        Ulasan Anda Telah Terkirim
-                      </h4>
-                      <div
-                        style={{
-                          color: '#fbbf24',
-                          fontSize: '22px',
-                          margin: '8px 0',
-                          letterSpacing: '3px',
-                        }}
-                      >
-                        {'★'.repeat(activeBooking.review_rating || 5)}
-                      </div>
-                      {activeBooking.review_comment ? (
-                        <p
-                          style={{
-                            fontStyle: 'italic',
-                            color: '#b7a797',
-                            fontSize: '13px',
-                          }}
-                        >
-                          "{activeBooking.review_comment}"
-                        </p>
-                      ) : (
-                        <p
-                          style={{
-                            fontStyle: 'italic',
-                            color: '#8f7d6b',
-                            fontSize: '12px',
-                          }}
-                        >
-                          (Rating bintang tanpa ulasan tertulis)
-                        </p>
-                      )}
-                      <p
-                        style={{
-                          color: '#888',
-                          fontSize: '12px',
-                          marginTop: '12px',
-                        }}
-                      >
-                        Terima kasih! Feedback Anda sangat membantu kami untuk
-                        terus menjaga standar kualitas pelayanan.
-                      </p>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '20px' }}>
-                {activeBooking.status !== 'completed' && (
-                  <>
-                    <a
-                      href={`https://api.whatsapp.com/send?phone=6281234567890&text=${encodeURIComponent(
-                        `Halo Cahaya Barber Cabang ${ticketBranch}, saya ingin mengonfirmasi booking saya:\n\n` +
-                          `• Kode Booking: ${activeBooking.booking_code}\n` +
-                          `• Nama: ${activeBooking.customer_name}\n` +
-                          `• Layanan: ${ticketService}\n` +
-                          `• Kapster: ${ticketBarber}\n` +
-                          `• Jadwal: ${ticketDate} jam ${ticketTime} WIB\n\n` +
-                          `Terima kasih.`
-                      )}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="button"
-                      style={{ textAlign: 'center', background: '#25D366', color: '#fff', borderColor: '#25D366' }}
-                    >
-                      💬 Konfirmasi Booking ke WhatsApp
-                    </a>
-
-                    <a
-                      href={`https://api.whatsapp.com/send?phone=6281234567890&text=${encodeURIComponent(
-                        `Halo Cahaya Barber Cabang ${ticketBranch}, saya ${activeBooking.customer_name} pemegang Kode Booking ${activeBooking.booking_code} untuk jadwal ${ticketDate} jam ${ticketTime} WIB.\n\n` +
-                          `Mohon izin mengajukan pembatalan reservasi ini karena ada keperluan mendadak. Terima kasih.`
-                      )}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="button button-outline"
-                      style={{ textAlign: 'center', borderColor: '#666', color: '#bbb', fontSize: '13px' }}
-                    >
-                      ✕ Ingin Batalkan? Hubungi WhatsApp Admin
-                    </a>
-                  </>
-                )}
-
-                <button
-                  type="button"
-                  className="booking-next"
-                  onClick={handleNewBooking}
-                >
-                  Buat Booking Baru
-                </button>
-              </div>
-            </motion.div>
-          )}
+          </article>
+          <article className="feature-card">
+            <div className="feature-card-icon">📅</div>
+            <h3>Cek Slot Real-Time</h3>
+            <p>
+              Pantau jam kosong tiap kapster secara langsung sebelum datang sehingga bebas
+              antre panjang.
+            </p>
+          </article>
+          <article className="feature-card">
+            <div className="feature-card-icon">✨</div>
+            <h3>Multi-Layanan</h3>
+            <p>
+              Gabungkan beberapa layanan sekaligus dalam satu sesi booking dengan perhitungan
+              durasi dan tarif otomatis.
+            </p>
+          </article>
+          <article className="feature-card">
+            <div className="feature-card-icon">💬</div>
+            <h3>Live Chat Cabang</h3>
+            <p>
+              Hubungi admin cabang secara privat lewat tombol chat untuk konsultasi jadwal
+              maupun kebutuhan khusus.
+            </p>
+          </article>
         </div>
       </section>
 
       {/* ======================================
           REVIEWS / TESTIMONIALS SECTION
       ====================================== */}
-      <section className="section" id="reviews" style={{ padding: '80px 20px', background: '#120f0d' }}>
-        <motion.div
-          className="section-heading"
-          variants={stagger}
-          initial="hidden"
-          whileInView="visible"
-          viewport={viewportSettings}
-        >
-          <motion.span className="eyebrow" variants={fadeUp}>
-            CUSTOMER STORIES
-          </motion.span>
-          <motion.h2 variants={fadeUp}>
-            Apa Kata Pelanggan?
-          </motion.h2>
-          <motion.p variants={fadeUp}>
+      <section
+        className="section"
+        id="reviews"
+        style={{ background: '#120f0d' }}
+      >
+        <div className="section-heading">
+          <span className="eyebrow">CUSTOMER STORIES</span>
+          <h2>Apa Kata Pelanggan?</h2>
+          <p>
             Pengalaman dan ulasan kepuasan asli dari pelanggan setia Cahaya Barber.
-          </motion.p>
-        </motion.div>
+          </p>
+        </div>
 
-        <motion.div
-          variants={stagger}
-          initial="hidden"
-          whileInView="visible"
-          viewport={viewportSettings}
-          style={{
-            maxWidth: '1200px',
-            margin: '0 auto',
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-            gap: '20px',
-          }}
-        >
-          {customerReviews.slice(0, 4).map((r) => (
-            <motion.div
-              key={r.id}
-              variants={fadeUp}
+        {customerReviews.length === 0 ? (
+          <div
+            style={{
+              maxWidth: '640px',
+              margin: '0 auto',
+              padding: '28px 22px',
+              background: '#1c1510',
+              border: '1px dashed #493523',
+              borderRadius: '10px',
+              textAlign: 'center',
+            }}
+          >
+            <div style={{ fontSize: '26px', marginBottom: '10px', color: 'var(--gold)' }}>
+              ★★★★★
+            </div>
+            <h3
               style={{
-                background: '#1c1510',
-                border: '1px solid #493523',
-                borderRadius: '8px',
-                padding: '24px',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
+                fontFamily: 'var(--font-heading)',
+                fontSize: '20px',
+                color: '#f5eee5',
+                margin: '0 0 8px',
               }}
             >
-              <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                  <div style={{ color: 'var(--gold)', fontSize: '16px', letterSpacing: '2px' }}>
-                    {'★'.repeat(r.rating)}
-                  </div>
-                  <span
+              Jadilah yang Pertama Memberikan Ulasan
+            </h3>
+            <p style={{ color: '#ad9d8d', fontSize: '13px', lineHeight: 1.7, margin: 0 }}>
+              Setelah kunjungan selesai, pelanggan dapat memberikan rating dan ulasan
+              langsung dari Dashboard Pelanggan untuk membantu pelanggan lain.
+            </p>
+          </div>
+        ) : (
+          <div
+            style={{
+              maxWidth: '1200px',
+              margin: '0 auto',
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
+              gap: '20px',
+            }}
+          >
+            {customerReviews.slice(0, 4).map((r) => (
+              <div
+                key={r.id}
+                style={{
+                  background: '#1c1510',
+                  border: '1px solid #493523',
+                  borderRadius: '8px',
+                  padding: '24px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                }}
+              >
+                <div>
+                  <div
                     style={{
-                      fontSize: '10px',
-                      padding: '2px 8px',
-                      borderRadius: '10px',
-                      background: 'rgba(198, 155, 100, 0.15)',
-                      color: 'var(--gold-light)',
-                      border: '1px solid rgba(198, 155, 100, 0.3)',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      marginBottom: '12px',
                     }}
                   >
-                    Cabang {r.branch_id.toUpperCase()}
+                    <div
+                      style={{
+                        color: 'var(--gold)',
+                        fontSize: '16px',
+                        letterSpacing: '2px',
+                      }}
+                    >
+                      {'★'.repeat(r.rating)}
+                    </div>
+                    <span
+                      style={{
+                        fontSize: '10px',
+                        padding: '2px 8px',
+                        borderRadius: '10px',
+                        background: 'rgba(198, 155, 100, 0.15)',
+                        color: 'var(--gold-light)',
+                        border: '1px solid rgba(198, 155, 100, 0.3)',
+                      }}
+                    >
+                      Cabang {r.branch_id.toUpperCase()}
+                    </span>
+                  </div>
+                  <p
+                    style={{
+                      color: '#d1c4b7',
+                      fontSize: '13px',
+                      lineHeight: 1.7,
+                      fontStyle: 'italic',
+                      marginBottom: '16px',
+                    }}
+                  >
+                    "{r.comment || 'Pelanggan memberikan rating bintang tanpa ulasan tertulis.'}"
+                  </p>
+                </div>
+
+                <div
+                  style={{
+                    borderTop: '1px solid #382718',
+                    paddingTop: '14px',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                  }}
+                >
+                  <div>
+                    <strong
+                      style={{ color: '#f5eee5', fontSize: '13px', display: 'block' }}
+                    >
+                      {r.customer_name}
+                    </strong>
+                    <small style={{ color: '#8f7d6b', fontSize: '11px' }}>
+                      Bersama {r.barber_name}
+                    </small>
+                  </div>
+                  <span
+                    style={{ color: '#25D366', fontSize: '10px', fontWeight: 700 }}
+                  >
+                    ✓ Verified
                   </span>
                 </div>
-                <p style={{ color: '#d1c4b7', fontSize: '13px', lineHeight: 1.7, fontStyle: 'italic', marginBottom: '16px' }}>
-                  "{r.comment || 'Pelanggan memberikan rating bintang tanpa ulasan tertulis.'}"
-                </p>
               </div>
-
-              <div style={{ borderTop: '1px solid #382718', paddingTop: '14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <div>
-                  <strong style={{ color: '#f5eee5', fontSize: '13px', display: 'block' }}>{r.customer_name}</strong>
-                  <small style={{ color: '#8f7d6b', fontSize: '11px' }}>Bersama {r.barber_name}</small>
-                </div>
-                <span style={{ color: '#25D366', fontSize: '10px', fontWeight: 700 }}>
-                  ✓ Verified
-                </span>
-              </div>
-            </motion.div>
-          ))}
-        </motion.div>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* ======================================
-          BOOKING BANNER
+          BOOKING BANNER (MENGARAHKAN KE DASHBOARD KHUSUS PELANGGAN)
       ====================================== */}
 
-      <section className="booking-banner">
+      <section className="booking-banner" id="booking">
         <span className="eyebrow">YOUR NEXT LOOK STARTS HERE</span>
         <h2>Ready for a Fresh Look?</h2>
         <p>
-          Pilih cabang Cahaya Barber dan jadwalkan
-          kunjunganmu sekarang.
+          {currentCustomer
+            ? `Halo ${currentCustomer.name}, buka Dashboard Pelanggan untuk memesan jadwal, melihat tiket aktif, dan memantau riwayat Anda.`
+            : 'Masuk atau daftar akun pelanggan untuk memilih cabang, kapster, dan jadwal kunjunganmu secara online.'}
         </p>
-        <a href="#booking" className="button">
-          Mulai Booking →
-        </a>
+        <div
+          style={{
+            display: 'flex',
+            gap: '12px',
+            justifyContent: 'center',
+            flexWrap: 'wrap',
+          }}
+        >
+          <button
+            type="button"
+            className="button"
+            onClick={(e) => handleBookingCtaClick(e)}
+          >
+            {currentCustomer ? 'Buka Dashboard Booking →' : 'Booking Sekarang →'}
+          </button>
+          {!currentCustomer && (
+            <button
+              type="button"
+              className="button button-outline"
+              onClick={() => openAuthModal('register', true)}
+            >
+              Daftar Akun Baru
+            </button>
+          )}
+        </div>
       </section>
 
       {/* ======================================
-          MODAL CARI & BUKA TIKET
+          MODAL AUTH PELANGGAN (LOGIN & REGISTER)
       ====================================== */}
-      {ticketModalOpen && (
+      {authModalOpen && (
         <div
           style={{
             position: 'fixed',
             inset: 0,
-            background: 'rgba(0, 0, 0, 0.8)',
-            backdropFilter: 'blur(4px)',
-            display: 'grid',
-            placeItems: 'center',
-            zIndex: 9999,
+            background: 'rgba(0,0,0,0.85)',
+            backdropFilter: 'blur(8px)',
+            zIndex: 1000,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
             padding: '20px',
           }}
-          onClick={() => setTicketModalOpen(false)}
+          onClick={() => setAuthModalOpen(false)}
         >
           <div
             style={{
               background: '#1c1510',
               border: '1px solid #57402b',
-              borderRadius: '10px',
+              borderRadius: '12px',
+              maxWidth: '440px',
               width: '100%',
-              maxWidth: '460px',
-              padding: '28px',
-              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.6)',
-              position: 'relative',
+              maxHeight: 'calc(100dvh - 28px)',
+              overflowY: 'auto',
+              padding: 'clamp(18px, 4vw, 28px)',
+              boxShadow: '0 20px 40px rgba(0,0,0,0.8)',
             }}
             onClick={(e) => e.stopPropagation()}
           >
+            {/* TABS */}
             <div
               style={{
                 display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'flex-start',
-                marginBottom: '14px',
+                borderBottom: '1px solid #443527',
+                marginBottom: '20px',
+                gap: '8px',
               }}
             >
-              <div>
-                <span className="eyebrow" style={{ fontSize: '10px' }}>
-                  PORTAL PELANGGAN
-                </span>
-                <h3 style={{ margin: '4px 0 0', fontSize: '20px', color: '#f5eee5' }}>
-                  Cek & Buka Tiket
-                </h3>
-              </div>
               <button
                 type="button"
-                onClick={() => setTicketModalOpen(false)}
+                onClick={() => {
+                  setAuthMode('login')
+                  setAuthError('')
+                  setAuthSuccess('')
+                }}
                 style={{
-                  background: 'transparent',
+                  flex: 1,
+                  padding: '10px',
+                  background: 'none',
                   border: 'none',
-                  color: '#999',
-                  fontSize: '26px',
+                  borderBottom: authMode === 'login' ? '2px solid #c9a66b' : 'none',
+                  color: authMode === 'login' ? '#c9a66b' : '#998a7b',
+                  fontWeight: 700,
+                  fontSize: '14px',
                   cursor: 'pointer',
-                  lineHeight: 1,
                 }}
               >
-                ×
+                Masuk Akun
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthMode('register')
+                  setAuthError('')
+                  setAuthSuccess('')
+                }}
+                style={{
+                  flex: 1,
+                  padding: '10px',
+                  background: 'none',
+                  border: 'none',
+                  borderBottom:
+                    authMode === 'register' ? '2px solid #c9a66b' : 'none',
+                  color: authMode === 'register' ? '#c9a66b' : '#998a7b',
+                  fontWeight: 700,
+                  fontSize: '14px',
+                  cursor: 'pointer',
+                }}
+              >
+                Daftar Baru
               </button>
             </div>
 
-            <p
-              style={{
-                color: '#b7a797',
-                fontSize: '13px',
-                lineHeight: 1.6,
-                marginBottom: '20px',
-              }}
-            >
-              Masukkan <strong>Kode Booking</strong> Anda (contoh:{' '}
-              <code style={{ color: 'var(--gold-light)' }}>CB-MN-261115-99</code>) atau{' '}
-              <strong>Nomor WhatsApp</strong> yang digunakan saat reservasi.
-            </p>
+            <div style={{ marginBottom: '16px' }}>
+              <span className="eyebrow" style={{ color: '#c9a66b' }}>
+                {authMode === 'login' ? 'CUSTOMER ACCESS' : 'NEW REGISTRATION'}
+              </span>
+              <h3 style={{ margin: '4px 0', color: '#f5eee5', fontSize: '20px' }}>
+                {authMode === 'login'
+                  ? 'Masuk ke Akun Pelanggan'
+                  : 'Daftar Akun Pelanggan'}
+              </h3>
+              <p style={{ color: '#aaa', fontSize: '12px', margin: 0 }}>
+                {authMode === 'login'
+                  ? 'Masuk untuk mengakses Dashboard Pelanggan & membuat reservasi.'
+                  : 'Satu akun unik untuk satu nama dan satu nomor WhatsApp.'}
+              </p>
+            </div>
 
-            <form onSubmit={handleSearchTicket}>
-              <input
-                type="text"
-                placeholder="Contoh: CB-MN-261115-99 atau 081234567000"
-                value={ticketSearchQuery}
-                onChange={(e) => {
-                  setTicketSearchQuery(e.target.value)
-                  setTicketSearchError('')
-                }}
-                required
-                autoFocus
+            {authError && (
+              <div
                 style={{
-                  width: '100%',
-                  padding: '13px 16px',
-                  background: '#100d0b',
-                  border: '1px solid #57402b',
+                  background: 'rgba(239, 68, 68, 0.1)',
+                  border: '1px solid #ef4444',
                   borderRadius: '6px',
-                  color: '#f5eee5',
-                  fontSize: '14px',
-                  outline: 'none',
-                  boxSizing: 'border-box',
+                  color: '#ef4444',
+                  padding: '10px 12px',
+                  fontSize: '12px',
+                  marginBottom: '14px',
                 }}
-              />
+              >
+                {authError}
+              </div>
+            )}
 
-              {ticketSearchError && (
-                <div
-                  style={{
-                    color: '#ef4444',
-                    fontSize: '12px',
-                    marginTop: '10px',
-                    lineHeight: 1.5,
-                  }}
-                >
-                  {ticketSearchError}
+            {authSuccess && (
+              <div
+                style={{
+                  background: 'rgba(34, 197, 94, 0.1)',
+                  border: '1px solid #22c55e',
+                  borderRadius: '6px',
+                  color: '#22c55e',
+                  padding: '10px 12px',
+                  fontSize: '12px',
+                  marginBottom: '14px',
+                }}
+              >
+                {authSuccess}
+              </div>
+            )}
+
+            <form
+              onSubmit={(e) =>
+                void (authMode === 'login'
+                  ? handleCustomerLogin(e)
+                  : handleCustomerRegister(e))
+              }
+            >
+              {authMode === 'register' && (
+                <div style={{ marginBottom: '14px' }}>
+                  <label
+                    style={{
+                      display: 'block',
+                      color: '#b7a797',
+                      fontSize: '12px',
+                      marginBottom: '6px',
+                    }}
+                  >
+                    Nama Lengkap *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={authName}
+                    onChange={(e) => setAuthName(e.target.value)}
+                    placeholder="Masukkan nama lengkap"
+                    disabled={authSubmitting}
+                    style={{
+                      width: '100%',
+                      padding: '10px 14px',
+                      background: '#100d0b',
+                      border: '1px solid #57402b',
+                      borderRadius: '6px',
+                      color: '#f5eee5',
+                      fontSize: '13px',
+                      outline: 'none',
+                      boxSizing: 'border-box',
+                    }}
+                  />
                 </div>
               )}
 
-              <div style={{ display: 'flex', gap: '10px', marginTop: '22px' }}>
+              <div style={{ marginBottom: '14px' }}>
+                <label
+                  style={{
+                    display: 'block',
+                    color: '#b7a797',
+                    fontSize: '12px',
+                    marginBottom: '6px',
+                  }}
+                >
+                  Email *
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={authEmail}
+                  onChange={(e) => setAuthEmail(e.target.value)}
+                  placeholder="Contoh: pelanggan@gmail.com"
+                  disabled={authSubmitting}
+                  style={{
+                    width: '100%',
+                    padding: '10px 14px',
+                    background: '#100d0b',
+                    border: '1px solid #57402b',
+                    borderRadius: '6px',
+                    color: '#f5eee5',
+                    fontSize: '13px',
+                    outline: 'none',
+                    boxSizing: 'border-box',
+                  }}
+                />
+              </div>
+
+              {authMode === 'register' && (
+                <div style={{ marginBottom: '14px' }}>
+                  <label
+                    style={{
+                      display: 'block',
+                      color: '#b7a797',
+                      fontSize: '12px',
+                      marginBottom: '6px',
+                    }}
+                  >
+                    Nomor WhatsApp *
+                  </label>
+                  <input
+                    type="tel"
+                    required
+                    value={authPhone}
+                    onChange={(e) => setAuthPhone(e.target.value)}
+                    placeholder="Contoh: 081234567890"
+                    disabled={authSubmitting}
+                    style={{
+                      width: '100%',
+                      padding: '10px 14px',
+                      background: '#100d0b',
+                      border: '1px solid #57402b',
+                      borderRadius: '6px',
+                      color: '#f5eee5',
+                      fontSize: '13px',
+                      outline: 'none',
+                      boxSizing: 'border-box',
+                    }}
+                  />
+                </div>
+              )}
+
+              <div style={{ marginBottom: '18px' }}>
+                <label
+                  style={{
+                    display: 'block',
+                    color: '#b7a797',
+                    fontSize: '12px',
+                    marginBottom: '6px',
+                  }}
+                >
+                  Password *
+                </label>
+                <input
+                  type="password"
+                  required
+                  value={authPassword}
+                  onChange={(e) => setAuthPassword(e.target.value)}
+                  placeholder="Minimal 6 karakter"
+                  disabled={authSubmitting}
+                  style={{
+                    width: '100%',
+                    padding: '10px 14px',
+                    background: '#100d0b',
+                    border: '1px solid #57402b',
+                    borderRadius: '6px',
+                    color: '#f5eee5',
+                    fontSize: '13px',
+                    outline: 'none',
+                    boxSizing: 'border-box',
+                  }}
+                />
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
                 <button
                   type="button"
                   className="button button-outline"
-                  onClick={() => setTicketModalOpen(false)}
-                  style={{ flex: 1 }}
+                  onClick={() => setAuthModalOpen(false)}
+                  disabled={authSubmitting}
+                  style={{ flex: 1, padding: '10px' }}
                 >
-                  Tutup
+                  Batal
                 </button>
                 <button
                   type="submit"
                   className="button"
-                  style={{ flex: 2 }}
+                  disabled={authSubmitting}
+                  style={{ flex: 2, padding: '10px' }}
                 >
-                  Buka Tiket →
+                  {authSubmitting
+                    ? 'Memproses...'
+                    : authMode === 'login'
+                    ? 'Masuk Sekarang →'
+                    : 'Daftar Akun →'}
                 </button>
               </div>
             </form>
@@ -1742,58 +1258,157 @@ function CustomerHome() {
         </div>
       )}
 
+      {/* POP-UP CHAT BULAT POJOK KANAN BAWAH SAJA */}
+      <CustomerChatPopup
+        currentCustomer={currentCustomer}
+        isOpen={chatOpen}
+        onOpenChange={setChatOpen}
+        lockedBranchId={effectiveLockedBranch}
+        onRequireAuth={() => openAuthModal('login', false)}
+      />
+
       {/* ======================================
-          FOOTER
+          FOOTER & ALAMAT LENGKAP
       ====================================== */}
 
-      <motion.footer
-        id="contact"
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={viewportSettings}
-      >
-        <div className="logo">
-          <span>CAHAYA</span>
-          <small>BARBER SHOP</small>
+      <footer id="contact">
+        <div className="footer-grid">
+          <div className="footer-col">
+            <div className="logo">
+              <span>CAHAYA</span>
+              <small>BARBER SHOP</small>
+            </div>
+            <p>
+              Pengalaman grooming pria modern dan rapi dengan kapster berpengalaman di
+              Kabupaten Kuningan. Pesan jadwal Anda secara online tanpa antre lama.
+            </p>
+            <p style={{ color: 'var(--gold-light)', fontSize: '12px', marginTop: '6px' }}>
+              🕒 Buka Setiap Hari · 09.00 – 21.00 WIB
+            </p>
+          </div>
+
+          <div className="footer-col">
+            <h4>ALAMAT CABANG KAMI</h4>
+            <div className="footer-branch-list">
+              {(branches.length > 0 ? branches : FALLBACK_BRANCH_DIRS).map((branch) => {
+                const meta = getBranchMeta(branch)
+                const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(meta.mapQuery)}`
+                return (
+                  <div className="footer-branch-item" key={branch.id}>
+                    <strong>Cabang {branch.name}</strong>
+                    <span>{meta.address}</span>
+                    <a
+                      href={mapUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{
+                        display: 'inline-block',
+                        marginTop: '5px',
+                        color: 'var(--gold)',
+                        fontSize: '11px',
+                        fontWeight: 700,
+                      }}
+                    >
+                      📍 Buka di Google Maps ↗
+                    </a>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+
+          <div className="footer-col">
+            <h4>NAVIGASI CEPAT</h4>
+            <div className="footer-links">
+              <a href="#home">Beranda</a>
+              <a href="#branches">Cabang &amp; Alamat</a>
+              <a href="#services">Layanan &amp; Tarif</a>
+              <a href="#why-us">Keunggulan Kami</a>
+              <a href="#reviews">Ulasan Pelanggan</a>
+              <button
+                type="button"
+                onClick={(e) => handleBookingCtaClick(e)}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  padding: 0,
+                  textAlign: 'left',
+                  color: 'var(--gold-light)',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                Booking Online →
+              </button>
+              <button
+                type="button"
+                onClick={() => (currentCustomer ? setChatOpen(true) : openAuthModal('login', false))}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  padding: 0,
+                  textAlign: 'left',
+                  color: '#cbbba8',
+                  cursor: 'pointer',
+                }}
+              >
+                💬 Live Chat Admin Cabang
+              </button>
+            </div>
+          </div>
         </div>
 
-        <p>Premium Grooming Experience.</p>
-
-        <small>© 2026 Cahaya Barber. All rights reserved.</small>
-      </motion.footer>
-
+        <div className="footer-bottom">
+          <small>© 2026 Cahaya Barber Shop · Kabupaten Kuningan. All rights reserved.</small>
+          <small>Manislor · Jalaksana · Veteran</small>
+        </div>
+      </footer>
     </main>
   )
 }
 
-
 export default function App() {
   return (
     <Routes>
-      {/* WEBSITE PELANGGAN */}
+      {/* LANDING PAGE PUBLIK */}
       <Route path="/" element={<CustomerHome />} />
 
-      {/* LOGIN ADMIN */}
+      {/* DASHBOARD KHUSUS PELANGGAN */}
+      <Route path="/dashboard" element={<CustomerDashboard />} />
+
+      {/* LOGIN STAFF (ADMIN, OWNER, KAPSTER) */}
       <Route path="/admin/login" element={<AdminLogin />} />
+      <Route path="/kapster/login" element={<AdminLogin />} />
 
-
-      {/* HALAMAN YANG DILINDUNGI */}
+      {/* HALAMAN ADMIN & OWNER YANG DILINDUNGI */}
       <Route element={<AdminGuard />}>
         <Route element={<AdminLayout />}>
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
           <Route path="/admin/barbers" element={<BarberManagement />} />
           <Route path="/admin/bookings" element={<AdminBookingsView />} />
           <Route path="/admin/services" element={<AdminServicesView />} />
-          <Route path="/admin/schedules" element={<AdminSchedulesView />} />
+          <Route path="/admin/schedules" element={<Navigate to="/admin/dashboard" replace />} />
           <Route path="/admin/reviews" element={<AdminReviewsView />} />
+          <Route path="/admin/customer-chats" element={<AdminCustomerChatsView />} />
+          <Route path="/admin/owner-chat" element={<AdminOwnerChatView />} />
+          <Route path="/admin/rankings" element={<AdminBarberRankingsView />} />
         </Route>
       </Route>
 
+      {/* HALAMAN PRIVAT KAPSTER YANG DILINDUNGI */}
+      <Route element={<KapsterGuard />}>
+        <Route element={<KapsterLayout />}>
+          <Route path="/kapster/dashboard" element={<KapsterDashboardView />} />
+          <Route path="/kapster/bookings" element={<KapsterBookingsView />} />
+          <Route path="/kapster/reviews" element={<KapsterReviewsView />} />
+          <Route path="/kapster/reports" element={<KapsterReportsView />} />
+        </Route>
+      </Route>
 
       {/* REDIRECT */}
       <Route path="/admin" element={<Navigate to="/admin/login" replace />} />
+      <Route path="/kapster" element={<Navigate to="/kapster/login" replace />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
 }
-

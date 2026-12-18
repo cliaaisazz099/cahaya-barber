@@ -6,13 +6,16 @@ import { BrowserRouter } from 'react-router-dom'
 import './index.css'
 import App from './App.tsx'
 import { AdminAuthProvider } from './components/admin/AdminAuth'
+import { NotificationProvider } from './components/common/NotificationProvider'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-      <AdminAuthProvider>
-        <App />
-      </AdminAuthProvider>
+      <NotificationProvider>
+        <AdminAuthProvider>
+          <App />
+        </AdminAuthProvider>
+      </NotificationProvider>
     </BrowserRouter>
   </StrictMode>,
 )

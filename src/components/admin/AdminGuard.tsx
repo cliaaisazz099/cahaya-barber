@@ -27,6 +27,11 @@ export default function AdminGuard() {
     )
   }
 
+  // Jika yang login adalah kapster, arahkan ke halaman khusus kapster
+  if (profile?.is_active && profile.role === 'kapster') {
+    return <Navigate to="/kapster/dashboard" replace />
+  }
+
   // Jika bukan admin/owner aktif, tolak akses
   if (
     !profile ||

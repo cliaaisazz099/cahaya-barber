@@ -152,7 +152,20 @@
 }
 
 @media (max-width: 480px) {
+  .admin-login-page {
+    padding: 16px;
+  }
+
   .admin-login-card {
-    padding: 35px 24px;
+    padding: 28px 20px;
+  }
+
+  .admin-login-brand {
+    font-size: 21px;
+    margin-bottom: 26px;
+  }
+
+  .admin-login-heading h1 {
+    font-size: 24px;
   }
 }

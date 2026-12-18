@@ -1,25 +1,26 @@
 // ==========================================
-// BARBER MANAGEMENT (MODE DEMO OFFLINE)
+// BARBER MANAGEMENT (TERHUBUNG KE SUPABASE, KHUSUS OWNER CRUD)
 // ==========================================
 
 import type { FormEvent } from 'react'
-import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useAdminAuth } from './AdminAuth'
+import { useNotifications } from '../common/NotificationProvider'
+import { supabase } from '../../supabase'
 import {
-  mockDb,
-  type MockBarber,
-  type MockBranch,
-} from '../../mock/mockData'
+  supabaseDb,
+  type DbBarber,
+  type DbBranch,
+} from '../../services/supabaseDb'
 import './BarberManagement.css'
 
-type Barber = MockBarber
-type Branch = MockBranch
+type Barber = DbBarber
+type Branch = DbBranch
 
 type BarberForm = {
   name: string
   branch_id: string
   phone: string
-  photo_url: string
   description: string
 }
 
@@ -29,16 +30,17 @@ const emptyForm: BarberForm = {
   name: '',
   branch_id: '',
   phone: '',
-  photo_url: '',
   description: '',
 }
 
 export default function BarberManagement() {
   const { profile } = useAdminAuth()
+  const { showConfirm, showToast } = useNotifications()
   const isOwner = profile?.role === 'owner'
 
-  const [barbers, setBarbers] = useState<Barber[]>(() => mockDb.getBarbers())
-  const [branches, setBranches] = useState<Branch[]>(() => mockDb.getBranches())
+  const [barbers, setBarbers] = useState<Barber[]>([])
+  const [branches, setBranches] = useState<Branch[]>([])
+  const [loading, setLoading] = useState(true)
 
   const [search, setSearch] = useState('')
   const [activeTab, setActiveTab] = useState<BarberTab>('active')
@@ -53,20 +55,41 @@ export default function BarberManagement() {
   const [editingBarber, setEditingBarber] = useState<Barber | null>(null)
   const [form, setForm] = useState<BarberForm>(emptyForm)
 
-  // ==========================================
-  // REFRESH DATA DARI LOCAL STORAGE
-  // ==========================================
+  const refreshData = useCallback(async () => {
+    try {
+      const [barberRows, branchRows] = await Promise.all([
+        supabaseDb.getBarbers(),
+        supabaseDb.getBranches(),
+      ])
+      setBarbers(barberRows)
+      setBranches(branchRows)
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Gagal memuat data kapster.'
+      )
+    } finally {
+      setLoading(false)
+    }
+  }, [])
 
-  const refreshData = () => {
-    setBarbers(mockDb.getBarbers())
-    setBranches(mockDb.getBranches())
-  }
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      void refreshData()
+    }, 0)
 
-  // ==========================================
-  // SEARCH & SUMMARY (1 KAPSTER = 1 CABANG)
-  // ==========================================
+    const channel = supabase
+      .channel('barber-management-sync')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'barbers' }, () => {
+        void refreshData()
+      })
+      .subscribe()
 
-  // Kapster yang relevan sesuai hak akses peran
+    return () => {
+      clearTimeout(timer)
+      void supabase.removeChannel(channel)
+    }
+  }, [refreshData])
+
   const roleScopedBarbers = useMemo(() => {
     if (isOwner || !profile?.branch_id) return barbers
     return barbers.filter((barber) => barber.branch_id === profile.branch_id)
@@ -101,18 +124,12 @@ export default function BarberManagement() {
     )
   }, [activeTab, activeBarbers, archivedBarbers, search])
 
-  // ==========================================
-  // ADD BARBER
-  // ==========================================
-
   const openAddModal = () => {
+    if (!isOwner) return
     setEditingBarber(null)
     setForm({
       ...emptyForm,
-      branch_id:
-        !isOwner && profile?.branch_id
-          ? profile.branch_id
-          : branches[0]?.id ?? 'manislor',
+      branch_id: branches[0]?.id ?? 'manislor',
     })
 
     setError('')
@@ -120,20 +137,14 @@ export default function BarberManagement() {
     setModalOpen(true)
   }
 
-  // ==========================================
-  // EDIT BARBER
-  // ==========================================
-
   const openEditModal = (barber: Barber) => {
-    if (barber.is_archived) return
+    if (!isOwner || barber.is_archived) return
 
     setEditingBarber(barber)
-
     setForm({
       name: barber.name,
       branch_id: barber.branch_id,
       phone: barber.phone ?? '',
-      photo_url: barber.photo_url ?? '',
       description: barber.description ?? '',
     })
 
@@ -150,14 +161,10 @@ export default function BarberManagement() {
     setForm(emptyForm)
   }
 
-  // ==========================================
-  // SAVE BARBER (LOCAL STORAGE)
-  // ==========================================
-
   const handleSave = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
 
-    if (!profile) return
+    if (!profile || !isOwner) return
 
     setSaving(true)
     setError('')
@@ -169,38 +176,39 @@ export default function BarberManagement() {
       }
 
       if (editingBarber) {
-        mockDb.updateBarber(editingBarber.id, {
+        await supabaseDb.updateBarber(editingBarber.id, {
           name: form.name,
-          branch_id: isOwner ? form.branch_id : editingBarber.branch_id,
+          branch_id: form.branch_id || editingBarber.branch_id,
           phone: form.phone,
-          photo_url: form.photo_url,
+          photo_url: null,
           description: form.description,
         })
-        setSuccess('Profil kapster berhasil diperbarui.')
+        const msg = 'Profil kapster berhasil diperbarui.'
+        setSuccess(msg)
+        showToast({ title: 'Kapster Diperbarui', message: msg, type: 'success' })
       } else {
-        const targetBranch = isOwner
-          ? form.branch_id
-          : profile.branch_id || form.branch_id
-
+        const targetBranch = form.branch_id
         if (!targetBranch) {
           throw new Error('Pilih cabang penempatan kapster.')
         }
 
-        mockDb.addBarber({
+        await supabaseDb.addBarber({
           name: form.name,
           branch_id: targetBranch,
           phone: form.phone,
-          photo_url: form.photo_url,
+          photo_url: null,
           description: form.description,
         })
-        setSuccess('Kapster berhasil ditambahkan.')
+        const msg = 'Kapster berhasil ditambahkan.'
+        setSuccess(msg)
+        showToast({ title: 'Kapster Ditambahkan', message: msg, type: 'success' })
       }
 
       setModalOpen(false)
       setEditingBarber(null)
       setForm(emptyForm)
 
-      refreshData()
+      await refreshData()
     } catch (err) {
       setError(
         err instanceof Error
@@ -212,11 +220,7 @@ export default function BarberManagement() {
     }
   }
 
-  // ==========================================
-  // TOGGLE BARBER STATUS (OWNER ONLY)
-  // ==========================================
-
-  const toggleBarberStatus = (barber: Barber) => {
+  const toggleBarberStatus = async (barber: Barber) => {
     if (!isOwner) {
       setError('Hanya Owner yang dapat mengubah status profil kapster.')
       return
@@ -227,31 +231,34 @@ export default function BarberManagement() {
     const nextStatus = !barber.is_active
     const action = nextStatus ? 'mengaktifkan' : 'menonaktifkan'
 
-    if (
-      !window.confirm(
-        `Apakah kamu yakin ingin ${action} profil ${barber.name}?`
-      )
-    ) return
+    const confirmed = await showConfirm({
+      title: `${nextStatus ? 'Aktifkan' : 'Nonaktifkan'} Kapster?`,
+      message: `Apakah kamu yakin ingin ${action} profil ${barber.name}?`,
+      confirmLabel: nextStatus ? 'Aktifkan' : 'Nonaktifkan',
+      danger: !nextStatus,
+    })
+    if (!confirmed) return
 
     setError('')
     setSuccess('')
     setUpdatingBarberId(barber.id)
 
-    const updated = mockDb.toggleBarberStatus(barber.id)
-    setSuccess(
-      updated
+    try {
+      const updated = await supabaseDb.toggleBarberStatus(barber.id, barber.is_active)
+      const msg = updated
         ? `Profil ${barber.name} berhasil diaktifkan kembali.`
         : `Profil ${barber.name} berhasil dinonaktifkan.`
-    )
-    setUpdatingBarberId(null)
-    refreshData()
+      setSuccess(msg)
+      showToast({ title: 'Status Kapster Diperbarui', message: msg, type: 'success' })
+      await refreshData()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal mengubah status kapster.')
+    } finally {
+      setUpdatingBarberId(null)
+    }
   }
 
-  // ==========================================
-  // ARCHIVE BARBER (OWNER ONLY)
-  // ==========================================
-
-  const archiveBarber = (barber: Barber) => {
+  const archiveBarber = async (barber: Barber) => {
     if (!isOwner) {
       setError('Hanya Owner yang dapat mengarsipkan kapster.')
       return
@@ -259,11 +266,14 @@ export default function BarberManagement() {
 
     if (barber.is_archived) return
 
-    const confirmed = window.confirm(
-      `Arsipkan kapster ${barber.name}?\n\n` +
-      'Profil akan dinonaktifkan dan tidak digunakan untuk operasional baru. ' +
-      'Riwayat booking, jadwal, dan ulasan tetap dipertahankan.'
-    )
+    const confirmed = await showConfirm({
+      title: `Arsipkan Kapster ${barber.name}?`,
+      message:
+        'Profil akan dinonaktifkan dan tidak digunakan untuk operasional baru. ' +
+        'Riwayat booking, jadwal, dan ulasan tetap dipertahankan.',
+      confirmLabel: 'Arsipkan',
+      danger: true,
+    })
 
     if (!confirmed) return
 
@@ -271,18 +281,21 @@ export default function BarberManagement() {
     setSuccess('')
     setUpdatingBarberId(barber.id)
 
-    mockDb.archiveBarber(barber.id)
-    setSuccess(`${barber.name} berhasil diarsipkan.`)
-    setActiveTab('active')
-    setUpdatingBarberId(null)
-    refreshData()
+    try {
+      await supabaseDb.archiveBarber(barber.id)
+      const msg = `${barber.name} berhasil diarsipkan.`
+      setSuccess(msg)
+      showToast({ title: 'Kapster Diarsipkan', message: msg, type: 'info' })
+      setActiveTab('active')
+      await refreshData()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal mengarsipkan kapster.')
+    } finally {
+      setUpdatingBarberId(null)
+    }
   }
 
-  // ==========================================
-  // RESTORE BARBER (OWNER ONLY)
-  // ==========================================
-
-  const restoreBarber = (barber: Barber) => {
+  const restoreBarber = async (barber: Barber) => {
     if (!isOwner) {
       setError('Hanya Owner yang dapat memulihkan kapster.')
       return
@@ -290,10 +303,11 @@ export default function BarberManagement() {
 
     if (!barber.is_archived) return
 
-    const confirmed = window.confirm(
-      `Pulihkan kapster ${barber.name}?\n\n` +
-      'Profil akan kembali aktif ke operasional.'
-    )
+    const confirmed = await showConfirm({
+      title: `Pulihkan Kapster ${barber.name}?`,
+      message: 'Profil akan kembali aktif ke operasional.',
+      confirmLabel: 'Pulihkan',
+    })
 
     if (!confirmed) return
 
@@ -301,18 +315,21 @@ export default function BarberManagement() {
     setSuccess('')
     setUpdatingBarberId(barber.id)
 
-    mockDb.restoreBarber(barber.id)
-    setSuccess(`${barber.name} berhasil dipulihkan.`)
-    setActiveTab('active')
-    setUpdatingBarberId(null)
-    refreshData()
+    try {
+      await supabaseDb.restoreBarber(barber.id, barber.branch_id)
+      const msg = `${barber.name} berhasil dipulihkan.`
+      setSuccess(msg)
+      showToast({ title: 'Kapster Dipulihkan', message: msg, type: 'success' })
+      setActiveTab('active')
+      await refreshData()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal memulihkan kapster.')
+    } finally {
+      setUpdatingBarberId(null)
+    }
   }
 
-  // ==========================================
-  // PERMANENT DELETE (OWNER ONLY)
-  // ==========================================
-
-  const deleteBarberPermanently = (barber: Barber) => {
+  const deleteBarberPermanently = async (barber: Barber) => {
     if (!isOwner) {
       setError('Hanya Owner yang dapat menghapus permanen kapster.')
       return
@@ -323,11 +340,14 @@ export default function BarberManagement() {
       return
     }
 
-    const confirmed = window.confirm(
-      `PERINGATAN PENGHAPUSAN PERMANEN\n\n` +
-      `Apakah kamu yakin ingin menghapus ${barber.name} secara permanen?\n\n` +
-      'Tindakan ini tidak dapat dibatalkan.'
-    )
+    const confirmed = await showConfirm({
+      title: `Hapus Permanen ${barber.name}?`,
+      message:
+        `Apakah kamu yakin ingin menghapus ${barber.name} secara permanen?\n\n` +
+        'Tindakan ini tidak dapat dibatalkan.',
+      confirmLabel: 'Hapus Permanen',
+      danger: true,
+    })
 
     if (!confirmed) return
 
@@ -335,15 +355,18 @@ export default function BarberManagement() {
     setSuccess('')
     setUpdatingBarberId(barber.id)
 
-    mockDb.deleteBarberPermanently(barber.id)
-    setSuccess(`${barber.name} berhasil dihapus secara permanen.`)
-    setUpdatingBarberId(null)
-    refreshData()
+    try {
+      await supabaseDb.deleteBarberPermanently(barber.id)
+      const msg = `${barber.name} berhasil dihapus secara permanen.`
+      setSuccess(msg)
+      showToast({ title: 'Kapster Dihapus', message: msg, type: 'warning' })
+      await refreshData()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal menghapus kapster.')
+    } finally {
+      setUpdatingBarberId(null)
+    }
   }
-
-  // ==========================================
-  // HELPERS
-  // ==========================================
 
   const getBranchName = (branchId: string) => {
     return (
@@ -366,21 +389,20 @@ export default function BarberManagement() {
 
   return (
     <div className="barber-management">
-      {/* PAGE HEADER */}
       <header className="barber-page-header">
         <div>
           <span className="barber-eyebrow">
             {isOwner ? 'OWNER PORTAL · ALL BRANCHES' : `CABANG ${profile.branch_id?.toUpperCase()}`}
           </span>
-          <h1>Manajemen Kapster</h1>
+          <h1>{isOwner ? 'Manajemen Kapster' : 'Daftar Kapster Cabang'}</h1>
           <p>
             {isOwner
               ? 'Kelola profil dan penempatan kapster di seluruh cabang Cahaya Barber.'
-              : `Kelola kapster yang bertugas di Cabang ${getBranchName(profile.branch_id || '')}.`}
+              : `Lihat daftar kapster yang bertugas di Cabang ${getBranchName(profile.branch_id || '')}.`}
           </p>
         </div>
 
-        {activeTab === 'active' && (
+        {isOwner && activeTab === 'active' && (
           <button
             type="button"
             className="barber-primary-button"
@@ -391,16 +413,38 @@ export default function BarberManagement() {
         )}
       </header>
 
-      {/* SUMMARY */}
+      {!isOwner && (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '12px',
+            padding: '14px 18px',
+            background: '#fff',
+            border: '1px solid #e5dfd5',
+            borderRadius: '8px',
+            marginBottom: '20px',
+            fontSize: '13px',
+            color: '#706050',
+          }}
+        >
+          <span style={{ fontSize: '18px', color: '#b88b43' }}>ⓘ</span>
+          <span>
+            <strong>Mode Referensi Cabang:</strong> Penambahan dan pengelolaan
+            profil kapster hanya dapat dilakukan oleh <strong>Owner</strong>.
+          </span>
+        </div>
+      )}
+
       <section className="barber-summary">
         <div className="barber-summary-card">
           <span>{isOwner ? 'TOTAL KAPSTER' : 'TOTAL KAPSTER CABANG'}</span>
-          <strong>{activeBarbers.length}</strong>
+          <strong>{loading ? '...' : activeBarbers.length}</strong>
         </div>
 
         <div className="barber-summary-card">
           <span>{isOwner ? 'KAPSTER AKTIF' : 'KAPSTER TUGAS AKTIF'}</span>
-          <strong>{activeCount}</strong>
+          <strong>{loading ? '...' : activeCount}</strong>
         </div>
 
         {isOwner ? (
@@ -425,7 +469,6 @@ export default function BarberManagement() {
         )}
       </section>
 
-      {/* ALERT */}
       {error && (
         <div className="barber-alert barber-alert-error" role="alert">
           {error}
@@ -438,7 +481,6 @@ export default function BarberManagement() {
         </div>
       )}
 
-      {/* DIRECTORY */}
       <section className="barber-content-card">
         <div className="barber-content-header">
           <div>
@@ -455,7 +497,6 @@ export default function BarberManagement() {
           />
         </div>
 
-        {/* TABS */}
         <div className="barber-tabs">
           <button
             type="button"
@@ -488,8 +529,9 @@ export default function BarberManagement() {
           )}
         </div>
 
-        {/* TABLE */}
-        {filteredBarbers.length === 0 ? (
+        {loading ? (
+          <div className="barber-empty">Memuat data kapster...</div>
+        ) : filteredBarbers.length === 0 ? (
           <div className="barber-empty">
             {search
               ? 'Kapster tidak ditemukan.'
@@ -507,7 +549,7 @@ export default function BarberManagement() {
                   <th>CABANG</th>
                   <th>STATUS</th>
                   {activeTab === 'archived' && <th>TANGGAL ARSIP</th>}
-                  <th>AKSI</th>
+                  {isOwner && <th>AKSI</th>}
                 </tr>
               </thead>
 
@@ -522,17 +564,8 @@ export default function BarberManagement() {
                         barber.is_archived ? 'barber-row-archived' : ''
                       }
                     >
-                      {/* IDENTITY */}
                       <td>
                         <div className="barber-identity">
-                          {barber.photo_url ? (
-                            <img src={barber.photo_url} alt={barber.name} />
-                          ) : (
-                            <div className="barber-avatar">
-                              {barber.name.charAt(0).toUpperCase()}
-                            </div>
-                          )}
-
                           <div>
                             <strong>{barber.name}</strong>
                             <small>
@@ -542,17 +575,14 @@ export default function BarberManagement() {
                         </div>
                       </td>
 
-                      {/* PHONE */}
                       <td>{barber.phone || '—'}</td>
 
-                      {/* CABANG (1 KAPSTER = 1 CABANG) */}
                       <td>
                         <span className="barber-branch-tag">
                           {getBranchName(barber.branch_id)}
                         </span>
                       </td>
 
-                      {/* STATUS */}
                       <td>
                         {barber.is_archived ? (
                           <span className="barber-status archived">
@@ -571,7 +601,6 @@ export default function BarberManagement() {
                         )}
                       </td>
 
-                      {/* ARCHIVE DATE */}
                       {activeTab === 'archived' && (
                         <td>
                           <span className="barber-archive-date">
@@ -580,56 +609,51 @@ export default function BarberManagement() {
                         </td>
                       )}
 
-                      {/* ACTIONS */}
-                      <td>
-                        <div className="barber-action-group">
-                          {activeTab === 'active' ? (
-                            <>
-                              <button
-                                type="button"
-                                className="barber-edit-button"
-                                onClick={() => openEditModal(barber)}
-                              >
-                                Edit
-                              </button>
+                      {isOwner && (
+                        <td>
+                          <div className="barber-action-group">
+                            {activeTab === 'active' ? (
+                              <>
+                                <button
+                                  type="button"
+                                  className="barber-edit-button"
+                                  onClick={() => openEditModal(barber)}
+                                >
+                                  Edit
+                                </button>
 
-                              {isOwner && (
-                                <>
-                                  <button
-                                    type="button"
-                                    className={
-                                      barber.is_active
-                                        ? 'barber-profile-disable'
-                                        : 'barber-profile-enable'
-                                    }
-                                    onClick={() => toggleBarberStatus(barber)}
-                                    disabled={isUpdating}
-                                  >
-                                    {isUpdating
-                                      ? 'Memproses...'
-                                      : barber.is_active
-                                      ? 'Nonaktifkan'
-                                      : 'Aktifkan'}
-                                  </button>
+                                <button
+                                  type="button"
+                                  className={
+                                    barber.is_active
+                                      ? 'barber-profile-disable'
+                                      : 'barber-profile-enable'
+                                  }
+                                  onClick={() => void toggleBarberStatus(barber)}
+                                  disabled={isUpdating}
+                                >
+                                  {isUpdating
+                                    ? 'Memproses...'
+                                    : barber.is_active
+                                    ? 'Nonaktifkan'
+                                    : 'Aktifkan'}
+                                </button>
 
-                                  <button
-                                    type="button"
-                                    className="barber-archive-button"
-                                    onClick={() => archiveBarber(barber)}
-                                    disabled={isUpdating}
-                                  >
-                                    Arsipkan
-                                  </button>
-                                </>
-                              )}
-                            </>
-                          ) : (
-                            isOwner && (
+                                <button
+                                  type="button"
+                                  className="barber-archive-button"
+                                  onClick={() => void archiveBarber(barber)}
+                                  disabled={isUpdating}
+                                >
+                                  Arsipkan
+                                </button>
+                              </>
+                            ) : (
                               <>
                                 <button
                                   type="button"
                                   className="barber-restore-button"
-                                  onClick={() => restoreBarber(barber)}
+                                  onClick={() => void restoreBarber(barber)}
                                   disabled={isUpdating}
                                 >
                                   {isUpdating ? 'Memproses...' : 'Pulihkan'}
@@ -638,16 +662,16 @@ export default function BarberManagement() {
                                 <button
                                   type="button"
                                   className="barber-delete-button"
-                                  onClick={() => deleteBarberPermanently(barber)}
+                                  onClick={() => void deleteBarberPermanently(barber)}
                                   disabled={isUpdating}
                                 >
                                   {isUpdating ? 'Memproses...' : 'Hapus Permanen'}
                                 </button>
                               </>
-                            )
-                          )}
-                        </div>
-                      </td>
+                            )}
+                          </div>
+                        </td>
+                      )}
                     </tr>
                   )
                 })}
@@ -657,8 +681,7 @@ export default function BarberManagement() {
         )}
       </section>
 
-      {/* ADD / EDIT MODAL */}
-      {modalOpen && (
+      {isOwner && modalOpen && (
         <div className="barber-modal-overlay">
           <div className="barber-modal">
             <div className="barber-modal-header">
@@ -677,7 +700,7 @@ export default function BarberManagement() {
               </button>
             </div>
 
-            <form onSubmit={handleSave}>
+            <form onSubmit={(e) => void handleSave(e)}>
               <label>Nama Kapster *</label>
               <input
                 value={form.name}
@@ -697,16 +720,6 @@ export default function BarberManagement() {
                 placeholder="08xxxxxxxxxx"
               />
 
-              <label>URL Foto</label>
-              <input
-                type="url"
-                value={form.photo_url}
-                onChange={(event) =>
-                  setForm({ ...form, photo_url: event.target.value })
-                }
-                placeholder="https://..."
-              />
-
               <label>Deskripsi</label>
               <textarea
                 value={form.description}
@@ -718,62 +731,34 @@ export default function BarberManagement() {
               />
 
               <label>Cabang Penempatan *</label>
-              {isOwner ? (
-                <div>
-                  <select
-                    value={form.branch_id}
-                    onChange={(event) =>
-                      setForm({ ...form, branch_id: event.target.value })
-                    }
-                    required
-                  >
-                    <option value="">Pilih cabang</option>
-                    {branches.map((branch) => (
-                      <option key={branch.id} value={branch.id}>
-                        {branch.name}
-                      </option>
-                    ))}
-                  </select>
-                  {editingBarber && (
-                    <small
-                      style={{
-                        color: '#888',
-                        display: 'block',
-                        marginTop: '4px',
-                        fontSize: '11px',
-                      }}
-                    >
-                      Owner dapat memutasi kapster ini ke cabang lain.
-                    </small>
-                  )}
-                </div>
-              ) : (
-                <div>
-                  <input
-                    type="text"
-                    value={getBranchName(profile.branch_id || form.branch_id)}
-                    disabled
-                    style={{
-                      background: '#f2f0ea',
-                      color: '#444',
-                      fontWeight: 600,
-                      cursor: 'not-allowed',
-                      border: '1px solid #d5d1c8',
-                    }}
-                  />
+              <div>
+                <select
+                  value={form.branch_id}
+                  onChange={(event) =>
+                    setForm({ ...form, branch_id: event.target.value })
+                  }
+                  required
+                >
+                  <option value="">Pilih cabang</option>
+                  {branches.map((branch) => (
+                    <option key={branch.id} value={branch.id}>
+                      {branch.name}
+                    </option>
+                  ))}
+                </select>
+                {editingBarber && (
                   <small
                     style={{
-                      color: '#777',
+                      color: '#888',
                       display: 'block',
                       marginTop: '4px',
                       fontSize: '11px',
                     }}
                   >
-                    Kapster terdaftar di Cabang{' '}
-                    {getBranchName(profile.branch_id || form.branch_id)}.
+                    Owner dapat memutasi kapster ini ke cabang lain.
                   </small>
-                </div>
-              )}
+                )}
+              </div>
 
               {error && (
                 <div className="barber-alert barber-alert-error">{error}</div>

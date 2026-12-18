@@ -1,0 +1,508 @@
+<mxfile host="app.diagrams.net" modified="2026-12-18T14:30:00.000Z" agent="Antigravity" version="24.0.0" type="device">
+  <diagram id="cd-cahaya-barber-v2" name="Class Diagram Cahaya Barber">
+    <mxGraphModel dx="1820" dy="1480" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1780" pageHeight="1420" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ==================== BASE CLASS: Pengguna ==================== -->
+        <mxCell id="cls_pengguna" value="Pengguna" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#555555;swimlaneFillColor=#FFFFFF;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="730" y="30" width="300" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_pengguna_attr" value="- id_pengguna : UUID&#10;- email : String&#10;- nama : String&#10;- no_hp : String&#10;- role : UserRole&#10;- id_cabang : String&#10;- id_kapster : String" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="cls_pengguna">
+          <mxGeometry y="26" width="300" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_pengguna_sep" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" vertex="1" parent="cls_pengguna">
+          <mxGeometry y="144" width="300" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_pengguna_meth" value="+ login(email, password) : Boolean&#10;+ logout() : void&#10;+ getProfil() : DbProfile" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="cls_pengguna">
+          <mxGeometry y="152" width="300" height="58" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== ACTOR: Pelanggan ==================== -->
+        <mxCell id="cls_pelanggan" value="Pelanggan" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#555555;swimlaneFillColor=#FFFFFF;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="40" y="290" width="350" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_pelanggan_attr" value="- riwayat_booking : List&lt;Booking&gt;" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="cls_pelanggan">
+          <mxGeometry y="26" width="350" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_pelanggan_sep" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" vertex="1" parent="cls_pelanggan">
+          <mxGeometry y="54" width="350" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_pelanggan_meth" value="+ register(nama, email, no_hp, pass) : Boolean&#10;+ buatBookingMultiLayanan(data) : Booking&#10;+ batalkanBooking(id_booking) : void&#10;+ kirimUlasan(id_booking, rating, komentar) : void&#10;+ kirimPesanCabang(id_cabang, isi) : void" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="cls_pelanggan">
+          <mxGeometry y="62" width="350" height="88" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== ACTOR: Kapster ==================== -->
+        <mxCell id="cls_kapster" value="Kapster" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#555555;swimlaneFillColor=#FFFFFF;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="470" y="290" width="330" height="212" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_kapster_attr" value="- id_kapster : String&#10;- id_cabang : String&#10;- spesialisasi : String&#10;- status_aktif : Boolean&#10;- is_archived : Boolean&#10;- rata_rata_rating : Decimal" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="cls_kapster">
+          <mxGeometry y="26" width="330" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_kapster_sep" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" vertex="1" parent="cls_kapster">
+          <mxGeometry y="130" width="330" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_kapster_meth" value="+ lihatJadwalSendiri() : List&lt;Booking&gt;&#10;+ ubahStatusBookingSendiri(id, status) : void&#10;+ lihatUlasanDanRatingSendiri() : List&lt;Ulasan&gt;&#10;+ lihatLaporanHarian(tanggal) : LaporanHarian" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="cls_kapster">
+          <mxGeometry y="138" width="330" height="74" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== ACTOR: Owner ==================== -->
+        <mxCell id="cls_owner" value="Owner" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#555555;swimlaneFillColor=#FFFFFF;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="910" y="290" width="340" height="166" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_owner_attr" value="- akses_semua_cabang : Boolean" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="cls_owner">
+          <mxGeometry y="26" width="340" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_owner_sep" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" vertex="1" parent="cls_owner">
+          <mxGeometry y="54" width="340" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_owner_meth" value="+ kelolaKapster(aksi, data) : void&#10;+ kelolaPenugasanCabang(id_kapster, id_cabang) : void&#10;+ kelolaLayanan(aksi, data) : void&#10;+ pantauSemuaBooking() : List&lt;Booking&gt;&#10;+ pantauRankingKapster() : List&lt;BarberRanking&gt;&#10;+ balasPesanAdminAtauPelanggan(data) : void" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="cls_owner">
+          <mxGeometry y="62" width="340" height="104" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== ACTOR: AdminCabang ==================== -->
+        <mxCell id="cls_admin" value="AdminCabang" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#555555;swimlaneFillColor=#FFFFFF;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="1360" y="290" width="330" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_admin_attr" value="- id_cabang : String" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="cls_admin">
+          <mxGeometry y="26" width="330" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_admin_sep" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" vertex="1" parent="cls_admin">
+          <mxGeometry y="54" width="330" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_admin_meth" value="+ kelolaStatusBookingCabang(id, status) : void&#10;+ bukaTutupBookingCabang(aktif, alasan) : void&#10;+ lihatUlasanCabang() : List&lt;Ulasan&gt;&#10;+ balasPesanPelanggan(id_pelanggan, isi) : void&#10;+ kirimPesanOwner(isi) : void" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="cls_admin">
+          <mxGeometry y="62" width="330" height="88" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== INHERITANCE ARROWS ==================== -->
+        <mxCell id="inh_pelanggan" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;strokeWidth=1.5;endArrow=block;endFill=0;endSize=12;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="cls_pelanggan" target="cls_pengguna">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="215" y="265" />
+              <mxPoint x="880" y="265" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="inh_kapster" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;strokeWidth=1.5;endArrow=block;endFill=0;endSize=12;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="cls_kapster" target="cls_pengguna">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="635" y="265" />
+              <mxPoint x="880" y="265" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="inh_owner" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;strokeWidth=1.5;endArrow=block;endFill=0;endSize=12;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="cls_owner" target="cls_pengguna">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1080" y="265" />
+              <mxPoint x="880" y="265" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="inh_admin" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;strokeWidth=1.5;endArrow=block;endFill=0;endSize=12;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="cls_admin" target="cls_pengguna">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1525" y="265" />
+              <mxPoint x="880" y="265" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ==================== DOMAIN: Booking ==================== -->
+        <mxCell id="cls_booking" value="Booking" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#555555;swimlaneFillColor=#FFFFFF;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="40" y="600" width="350" height="314" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_booking_attr" value="- id_booking : UUID&#10;- kode_booking : String&#10;- id_pelanggan : UUID&#10;- id_cabang : String&#10;- id_kapster : String&#10;- id_layanan_utama : String&#10;- daftar_id_layanan : String[]&#10;- daftar_nama_layanan : String&#10;- total_harga : Integer&#10;- total_durasi_menit : Integer&#10;- tanggal_booking : Date&#10;- jam_mulai : String&#10;- status : BookingStatus&#10;- sudah_diulas : Boolean" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="cls_booking">
+          <mxGeometry y="26" width="350" height="222" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_booking_sep" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" vertex="1" parent="cls_booking">
+          <mxGeometry y="248" width="350" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_booking_meth" value="+ cekSlotTerisi(id_kapster, tgl) : String[]&#10;+ validasiJadwalBentrok() : Boolean&#10;+ ubahStatus(status_baru) : void" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="cls_booking">
+          <mxGeometry y="256" width="350" height="58" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== DOMAIN: LaporanHarian ==================== -->
+        <mxCell id="cls_laporan" value="LaporanHarian" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#555555;swimlaneFillColor=#FFFFFF;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="470" y="600" width="330" height="182" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_laporan_attr" value="- tanggal_laporan : Date&#10;- id_kapster : String&#10;- total_pelanggan : Integer&#10;- layanan_selesai : Integer&#10;- masih_berjalan : Integer&#10;- estimasi_pendapatan : Integer" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="cls_laporan">
+          <mxGeometry y="26" width="330" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_laporan_sep" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" vertex="1" parent="cls_laporan">
+          <mxGeometry y="130" width="330" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_laporan_meth" value="+ rekapHarianKapster(id_kapster, tgl) : LaporanHarian&#10;+ lihatSemuaRiwayat(id_kapster) : List&lt;Booking&gt;" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="cls_laporan">
+          <mxGeometry y="138" width="330" height="44" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== DOMAIN: PenugasanCabang ==================== -->
+        <mxCell id="cls_penugasan" value="PenugasanCabang" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#555555;swimlaneFillColor=#FFFFFF;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="910" y="600" width="340" height="152" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_penugasan_attr" value="- id_penugasan : String&#10;- id_kapster : String&#10;- id_cabang : String&#10;- utama : Boolean" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="cls_penugasan">
+          <mxGeometry y="26" width="340" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_penugasan_sep" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" vertex="1" parent="cls_penugasan">
+          <mxGeometry y="100" width="340" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_penugasan_meth" value="+ tugaskanKapster(id_kapster, id_cabang) : void&#10;+ getPenugasanAktif() : List&lt;PenugasanCabang&gt;" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="cls_penugasan">
+          <mxGeometry y="108" width="340" height="44" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== DOMAIN: Cabang ==================== -->
+        <mxCell id="cls_cabang" value="Cabang" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#555555;swimlaneFillColor=#FFFFFF;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="1360" y="600" width="330" height="212" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_cabang_attr" value="- id_cabang : String&#10;- nama_cabang : String&#10;- alamat : String&#10;- telepon : String&#10;- jam_buka : String&#10;- jam_tutup : String&#10;- booking_aktif : Boolean&#10;- alasan_tutup : String" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="cls_cabang">
+          <mxGeometry y="26" width="330" height="134" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_cabang_sep" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" vertex="1" parent="cls_cabang">
+          <mxGeometry y="160" width="330" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_cabang_meth" value="+ setStatusBooking(aktif, alasan) : void&#10;+ getDaftarCabang() : List&lt;Cabang&gt;" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="cls_cabang">
+          <mxGeometry y="168" width="330" height="44" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== DOMAIN: Layanan ==================== -->
+        <mxCell id="cls_layanan" value="Layanan" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#555555;swimlaneFillColor=#FFFFFF;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1020" width="350" height="212" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_layanan_attr" value="- id_layanan : String&#10;- nama_layanan : String&#10;- deskripsi : String&#10;- kategori : String&#10;- durasi_menit : Integer&#10;- harga : Integer&#10;- status_aktif : Boolean&#10;- is_archived : Boolean" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="cls_layanan">
+          <mxGeometry y="26" width="350" height="134" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_layanan_sep" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" vertex="1" parent="cls_layanan">
+          <mxGeometry y="160" width="350" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_layanan_meth" value="+ getDaftarLayanan() : List&lt;Layanan&gt;&#10;+ hitungTotalHarga(ids) : Integer" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="cls_layanan">
+          <mxGeometry y="168" width="350" height="44" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== DOMAIN: Ulasan ==================== -->
+        <mxCell id="cls_ulasan" value="Ulasan" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#555555;swimlaneFillColor=#FFFFFF;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="500" y="1020" width="340" height="226" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_ulasan_attr" value="- id_ulasan : UUID&#10;- id_booking : UUID&#10;- kode_booking : String&#10;- id_pelanggan : UUID&#10;- id_cabang : String&#10;- id_kapster : String&#10;- rating : Integer&#10;- komentar : String&#10;- dibuat_pada : Timestamp" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="cls_ulasan">
+          <mxGeometry y="26" width="340" height="148" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_ulasan_sep" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" vertex="1" parent="cls_ulasan">
+          <mxGeometry y="174" width="340" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_ulasan_meth" value="+ simpanUlasan() : void&#10;+ hitungRataRataKapster(id_kapster) : Decimal" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="cls_ulasan">
+          <mxGeometry y="182" width="340" height="44" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== DOMAIN: Pesan ==================== -->
+        <mxCell id="cls_pesan" value="Pesan" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#555555;swimlaneFillColor=#FFFFFF;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="960" y="1020" width="350" height="226" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_pesan_attr" value="- id_pesan : UUID&#10;- channel_type : String&#10;- id_cabang : String&#10;- id_pelanggan : UUID&#10;- tipe_pengirim : String&#10;- id_pengirim : UUID&#10;- isi_pesan : String&#10;- sudah_dibaca : Boolean" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="cls_pesan">
+          <mxGeometry y="26" width="350" height="134" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_pesan_sep" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" vertex="1" parent="cls_pesan">
+          <mxGeometry y="160" width="350" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_pesan_meth" value="+ kirimPesan() : void&#10;+ tandaiSudahDibaca() : void&#10;+ langgananRealtime() : void" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="cls_pesan">
+          <mxGeometry y="168" width="350" height="58" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== ASSOCIATIONS ==================== -->
+
+        <!-- Pelanggan -> Booking -->
+        <mxCell id="rel_pel_book" value="membuat" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;strokeWidth=1.5;endArrow=none;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="cls_pelanggan" target="cls_booking">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="215" y="520" />
+              <mxPoint x="215" y="520" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_pel_book_1" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="rel_pel_book">
+          <mxGeometry x="-0.75" y="-12" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_pel_book_2" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="rel_pel_book">
+          <mxGeometry x="0.75" y="-15" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- Kapster -> Booking -->
+        <mxCell id="rel_kap_book" value="melayani &amp; kelola status" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;strokeWidth=1.5;endArrow=none;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.85;entryX=0.82;entryY=0;" edge="1" parent="1" source="cls_kapster" target="cls_booking">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="327" y="470" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_kap_book_1" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="rel_kap_book">
+          <mxGeometry x="-0.85" y="-12" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_kap_book_2" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="rel_kap_book">
+          <mxGeometry x="0.82" y="14" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- Kapster -> LaporanHarian -->
+        <mxCell id="rel_kap_lap" value="memiliki (privat)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;strokeWidth=1.5;endArrow=none;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="cls_kapster" target="cls_laporan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_kap_lap_1" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="rel_kap_lap">
+          <mxGeometry x="-0.65" y="-12" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_kap_lap_2" value="1..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="rel_kap_lap">
+          <mxGeometry x="0.65" y="-15" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- LaporanHarian -> Booking -->
+        <mxCell id="rel_lap_book" value="merekap" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;strokeWidth=1.5;dashed=1;endArrow=open;endSize=10;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;entryX=1;entryY=0.29;" edge="1" parent="1" source="cls_laporan" target="cls_booking">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Owner -> Kapster -->
+        <mxCell id="rel_own_kap" value="mengelola (CRUD)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;strokeWidth=1.5;endArrow=none;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;entryX=1;entryY=0.39;" edge="1" parent="1" source="cls_owner" target="cls_kapster">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_own_kap_1" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="rel_own_kap">
+          <mxGeometry x="-0.75" y="-12" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_own_kap_2" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="rel_own_kap">
+          <mxGeometry x="0.75" y="-12" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- Owner -> PenugasanCabang -->
+        <mxCell id="rel_own_pen" value="mengatur penugasan" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;strokeWidth=1.5;endArrow=none;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="cls_owner" target="cls_penugasan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_own_pen_1" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="rel_own_pen">
+          <mxGeometry x="-0.7" y="-12" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_own_pen_2" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="rel_own_pen">
+          <mxGeometry x="0.7" y="-15" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- Kapster -> PenugasanCabang -->
+        <mxCell id="rel_kap_pen" value="ditugaskan" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;strokeWidth=1.5;endArrow=none;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.85;entryX=0;entryY=0.45;" edge="1" parent="1" source="cls_kapster" target="cls_penugasan">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="855" y="470" />
+              <mxPoint x="855" y="668" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_kap_pen_1" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="rel_kap_pen">
+          <mxGeometry x="-0.85" y="-12" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_kap_pen_2" value="1..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="rel_kap_pen">
+          <mxGeometry x="0.82" y="-12" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- Cabang -> PenugasanCabang -->
+        <mxCell id="rel_cab_pen" value="memiliki penugasan" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;strokeWidth=1.5;endArrow=none;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.36;entryX=1;entryY=0.5;" edge="1" parent="1" source="cls_cabang" target="cls_penugasan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_cab_pen_1" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="rel_cab_pen">
+          <mxGeometry x="-0.75" y="-12" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_cab_pen_2" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="rel_cab_pen">
+          <mxGeometry x="0.75" y="-12" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- AdminCabang -> Cabang -->
+        <mxCell id="rel_adm_cab" value="buka/tutup booking" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;strokeWidth=1.5;endArrow=none;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="cls_admin" target="cls_cabang">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_adm_cab_1" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="rel_adm_cab">
+          <mxGeometry x="-0.7" y="-12" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_adm_cab_2" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="rel_adm_cab">
+          <mxGeometry x="0.7" y="-12" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- AdminCabang -> Booking -->
+        <mxCell id="rel_adm_book" value="kelola status cabang" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;strokeWidth=1.5;endArrow=none;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.15;exitY=1;entryX=0.92;entryY=0;" edge="1" parent="1" source="cls_admin" target="cls_booking">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1410" y="552" />
+              <mxPoint x="362" y="552" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_adm_book_1" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="rel_adm_book">
+          <mxGeometry x="-0.94" y="-12" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_adm_book_2" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="rel_adm_book">
+          <mxGeometry x="0.93" y="15" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- Owner -> Booking (read-only) -->
+        <mxCell id="rel_own_book" value="memantau (read-only)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;strokeWidth=1.5;dashed=1;endArrow=open;endSize=10;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.15;exitY=1;entryX=0.72;entryY=0;" edge="1" parent="1" source="cls_owner" target="cls_booking">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="961" y="530" />
+              <mxPoint x="292" y="530" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Owner -> Layanan -->
+        <mxCell id="rel_own_lay" value="mengelola layanan (CRUD)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;strokeWidth=1.5;endArrow=none;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.85;entryX=0.55;entryY=1;" edge="1" parent="1" source="cls_owner" target="cls_layanan">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="885" y="431" />
+              <mxPoint x="885" y="1295" />
+              <mxPoint x="232" y="1295" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_own_lay_1" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="rel_own_lay">
+          <mxGeometry x="-0.94" y="-12" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_own_lay_2" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="rel_own_lay">
+          <mxGeometry x="0.93" y="-16" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- Cabang -> Booking -->
+        <mxCell id="rel_cab_book" value="lokasi cabang" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;strokeWidth=1.5;endArrow=none;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.1;exitY=1;entryX=1;entryY=0.78;" edge="1" parent="1" source="cls_cabang" target="cls_booking">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1393" y="845" />
+              <mxPoint x="390" y="845" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_cab_book_1" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="rel_cab_book">
+          <mxGeometry x="-0.93" y="-12" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_cab_book_2" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="rel_cab_book">
+          <mxGeometry x="0.93" y="-12" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- Booking -> Layanan (Multi-Layanan 1..*) -->
+        <mxCell id="rel_book_lay" value="memilih layanan (multi)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;strokeWidth=1.5;endArrow=none;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.45;exitY=1;entryX=0.45;entryY=0;" edge="1" parent="1" source="cls_booking" target="cls_layanan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_book_lay_1" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="rel_book_lay">
+          <mxGeometry x="-0.65" y="-16" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_book_lay_2" value="1..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="rel_book_lay">
+          <mxGeometry x="0.65" y="-16" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- Booking -> Ulasan -->
+        <mxCell id="rel_book_ul" value="memiliki ulasan" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;strokeWidth=1.5;endArrow=none;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.82;exitY=1;entryX=0.22;entryY=0;" edge="1" parent="1" source="cls_booking" target="cls_ulasan">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="327" y="965" />
+              <mxPoint x="575" y="965" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_book_ul_1" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="rel_book_ul">
+          <mxGeometry x="-0.85" y="-12" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_book_ul_2" value="0..1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="rel_book_ul">
+          <mxGeometry x="0.85" y="-15" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- Kapster -> Ulasan (private rating & ulasan sendiri) -->
+        <mxCell id="rel_kap_ul" value="melihat ulasan sendiri" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;strokeWidth=1.5;endArrow=none;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.95;entryX=0.65;entryY=0;" edge="1" parent="1" source="cls_kapster" target="cls_ulasan">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="835" y="491" />
+              <mxPoint x="835" y="965" />
+              <mxPoint x="721" y="965" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_kap_ul_1" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="rel_kap_ul">
+          <mxGeometry x="-0.92" y="-12" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_kap_ul_2" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="rel_kap_ul">
+          <mxGeometry x="0.91" y="15" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- Pelanggan -> Ulasan -->
+        <mxCell id="rel_pel_ul" value="menulis" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;strokeWidth=1.5;endArrow=none;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;entryX=0.5;entryY=1;" edge="1" parent="1" source="cls_pelanggan" target="cls_ulasan">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="20" y="365" />
+              <mxPoint x="20" y="1335" />
+              <mxPoint x="670" y="1335" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_pel_ul_1" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="rel_pel_ul">
+          <mxGeometry x="-0.95" y="-12" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_pel_ul_2" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="rel_pel_ul">
+          <mxGeometry x="0.94" y="-15" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- Pelanggan -> Pesan -->
+        <mxCell id="rel_pel_pes" value="kirim pesan cabang" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;strokeWidth=1.5;endArrow=none;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.25;entryX=0.35;entryY=1;" edge="1" parent="1" source="cls_pelanggan" target="cls_pesan">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="10" y="328" />
+              <mxPoint x="10" y="1370" />
+              <mxPoint x="1082" y="1370" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_pel_pes_1" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="rel_pel_pes">
+          <mxGeometry x="-0.96" y="-12" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_pel_pes_2" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="rel_pel_pes">
+          <mxGeometry x="0.95" y="-15" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- Owner -> Pesan -->
+        <mxCell id="rel_own_pes" value="komunikasi chat" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;strokeWidth=1.5;endArrow=none;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.85;entryX=0.35;entryY=0;" edge="1" parent="1" source="cls_owner" target="cls_pesan">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1285" y="431" />
+              <mxPoint x="1285" y="948" />
+              <mxPoint x="1082" y="948" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_own_pes_1" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="rel_own_pes">
+          <mxGeometry x="-0.92" y="-12" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_own_pes_2" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="rel_own_pes">
+          <mxGeometry x="0.9" y="-15" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- AdminCabang -> Pesan -->
+        <mxCell id="rel_adm_pes" value="balas &amp; kirim pesan" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;strokeWidth=1.5;endArrow=none;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.8;entryX=0.72;entryY=0;" edge="1" parent="1" source="cls_admin" target="cls_pesan">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1315" y="410" />
+              <mxPoint x="1315" y="978" />
+              <mxPoint x="1212" y="978" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_adm_pes_1" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="rel_adm_pes">
+          <mxGeometry x="-0.92" y="-12" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_adm_pes_2" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="rel_adm_pes">
+          <mxGeometry x="0.9" y="15" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- Cabang -> Pesan -->
+        <mxCell id="rel_cab_pes" value="kanal cabang" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#333333;strokeWidth=1.5;endArrow=none;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=1;entryY=0.5;" edge="1" parent="1" source="cls_cabang" target="cls_pesan">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1525" y="1133" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_cab_pes_1" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="rel_cab_pes">
+          <mxGeometry x="-0.85" y="-12" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_cab_pes_2" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;labelBackgroundColor=#FFFFFF;" vertex="1" connectable="0" parent="rel_cab_pes">
+          <mxGeometry x="0.85" y="-12" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

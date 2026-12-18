@@ -23,6 +23,16 @@ export default function AdminLogin() {
 
   useEffect(() => {
     if (!user || loading || !profile?.is_active) return
+    if (profile.role === 'customer') return
+
+    if (profile.role === 'kapster') {
+      const destination =
+        from?.startsWith('/kapster/') && from !== '/kapster/login'
+          ? from
+          : '/kapster/dashboard'
+      navigate(destination, { replace: true })
+      return
+    }
 
     const destination =
       from?.startsWith('/admin/') && from !== '/admin/login'
@@ -110,13 +120,13 @@ export default function AdminLogin() {
 
         <div className="admin-login-heading">
           <span className="admin-login-eyebrow">
-            MANAGEMENT PORTAL
+            STAFF & MANAGEMENT PORTAL
           </span>
 
           <h1>Welcome Back</h1>
 
           <p>
-            Masuk untuk mengelola operasional Cahaya Barber.
+            Masuk sebagai Owner, Admin Cabang, atau Kapster Cahaya Barber.
           </p>
         </div>
 
@@ -182,7 +192,7 @@ export default function AdminLogin() {
         </form>
 
         <div className="admin-login-footer">
-          CAHAYA BARBER · ADMINISTRATION
+          CAHAYA BARBER · STAFF & MANAGEMENT PORTAL
         </div>
 
       </div>

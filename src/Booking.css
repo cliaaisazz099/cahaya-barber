@@ -656,6 +656,132 @@
   }
 }
 
+/* CUSTOMER PORTAL HEADER */
+
+.customer-dash-header {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  background: rgba(23, 17, 13, 0.96);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid #493523;
+  padding: 14px clamp(16px, 4vw, 64px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.customer-dash-main {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: clamp(18px, 3vw, 32px) clamp(12px, 3vw, 20px) 96px;
+}
+
+.customer-dash-left {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.customer-dash-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.customer-dash-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #1c1510;
+  border: 1px solid #493523;
+  border-radius: 10px;
+  padding: 6px 8px 6px 12px;
+  max-width: 100%;
+}
+
+.customer-chat-fab {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 990;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #c9a66b, #8b6b38);
+  border: 2px solid #f5eee5;
+  color: #1a120b;
+  font-size: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.customer-chat-window {
+  position: fixed;
+  bottom: 94px;
+  right: 24px;
+  z-index: 1000;
+  width: min(400px, calc(100vw - 32px));
+  height: 540px;
+  max-height: calc(100dvh - 120px);
+  background: #1c1510;
+  border: 1px solid #57402b;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.85);
+  overflow: hidden;
+}
+
+@media (max-width: 768px) {
+  .customer-dash-header {
+    padding: 12px 14px;
+  }
+
+  .customer-dash-left {
+    width: 100%;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .customer-dash-nav {
+    width: 100%;
+  }
+
+  .customer-dash-profile {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 520px) {
+  .customer-chat-fab {
+    bottom: 16px;
+    right: 16px;
+    width: 52px;
+    height: 52px;
+    font-size: 21px;
+  }
+
+  .customer-chat-window {
+    left: 12px;
+    right: 12px;
+    bottom: 78px;
+    width: auto;
+    height: min(480px, calc(100dvh - 96px));
+    max-height: calc(100dvh - 96px);
+  }
+}
+
 /* ACCESSIBILITY */
 
 @media (prefers-reduced-motion: reduce) {
