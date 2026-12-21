@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="920" viewBox="0 0 1280 920">
+  <rect x="0" y="0" width="1280" height="920" fill="#f5f4f1" />
+  <rect x="0" y="0" width="250" height="920" rx="0" fill="#17110d" />
+  <rect x="0" y="0" width="250" height="920" rx="0" fill="#171717" />
+  <text x="125" y="42" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#c9a66b" text-anchor="middle" letter-spacing="4">CAHAYA</text>
+  <text x="125" y="62" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#c9a66b" text-anchor="middle" letter-spacing="3">BARBER SHOP</text>
+  <line x1="20" y1="82" x2="230" y2="82" stroke="#343434" stroke-width="1" />
+  <text x="28" y="114" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#777777" text-anchor="start" letter-spacing="2">MENU CABANG MANISLOR</text>
+  <rect x="18" y="132" width="214" height="38" rx="7" fill="#292929" />
+  <text x="32" y="156" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#c9a66b" text-anchor="start">Dashboard</text>
+  <text x="32" y="200" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#aaaaaa" text-anchor="start">Booking</text>
+  <text x="32" y="244" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#aaaaaa" text-anchor="start">Kapster</text>
+  <text x="32" y="288" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#aaaaaa" text-anchor="start">Layanan</text>
+  <text x="32" y="332" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#aaaaaa" text-anchor="start">Ulasan</text>
+  <text x="32" y="376" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#aaaaaa" text-anchor="start">Chat Pelanggan</text>
+  <text x="32" y="420" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#aaaaaa" text-anchor="start">Chat ke Owner</text>
+  <text x="32" y="464" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#aaaaaa" text-anchor="start">Peringkat Kapster</text>
+  <line x1="20" y1="802" x2="230" y2="802" stroke="#343434" stroke-width="1" />
+  <circle cx="44" cy="834" r="18" fill="#c9a66b" />
+  <text x="44" y="839" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#171717" text-anchor="middle">B</text>
+  <text x="72" y="830" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="start">Budi (Admin)</text>
+  <text x="72" y="846" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#c9a66b" text-anchor="start" letter-spacing="1">ADMIN · MANISLOR</text>
+  <rect x="20" y="866" width="210" height="36" rx="6" fill="#171717" stroke="#444444" stroke-width="1" />
+  <text x="125" y="888.32" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#dddddd" text-anchor="middle">Keluar</text>
+  <text x="284" y="36" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#a18351" text-anchor="start" letter-spacing="2">MANAGEMENT PORTAL</text>
+  <text x="284" y="62" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#242424" text-anchor="start">Cahaya Barber Admin</text>
+  <rect x="970" y="22" width="276" height="52" rx="8" fill="#ffffff" stroke="#e7e2d8" stroke-width="1" />
+  <text x="986" y="40" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="9" font-weight="400" fill="#999999" text-anchor="start" letter-spacing="1.5">LOKASI AKTIF</text>
+  <text x="986" y="59" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#2e7d32" text-anchor="start">Cabang Manislor · ● BOOKING BUKA</text>
+  <line x1="284" y1="88" x2="1246" y2="88" stroke="#dedbd5" stroke-width="1" />
+  <text x="284" y="114" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#b88b43" text-anchor="start" letter-spacing="2">ADMIN CABANG WORKSPACE</text>
+  <text x="284" y="142" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#1f1b16" text-anchor="start">Dashboard Cabang Manislor</text>
+  <text x="284" y="165" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#777777" text-anchor="start">Kontrol operasional booking cabang dan pantau peringkat kapster Manislor (Budi &amp; Agus).</text>
+  <rect x="284" y="192" width="962" height="114" rx="10" fill="#ffffff" stroke="#e8e3da" stroke-width="1" />
+  <text x="306" y="220" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#242424" text-anchor="start">KONTROL STATUS BOOKING PELANGGAN (CABANG MANISLOR)</text>
+  <rect x="1100" y="204" width="126" height="24" rx="12" fill="#22c55e" fill-opacity="0.18" stroke="#b8d9c0" stroke-width="1" />
+  <text x="1163" y="219.5" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#2e7d32" text-anchor="middle">● BOOKING AKTIF</text>
+  <rect x="306" y="244" width="660" height="42" rx="6" fill="#faf8f5" stroke="#d5cfc5" stroke-width="1" />
+  <text x="320" y="270" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#888888" text-anchor="start">Alasan tutup / urgent (opsional, misal: Tutup sementara keperluan urgent)...</text>
+  <rect x="978" y="244" width="246" height="42" rx="6" fill="#dc2626" />
+  <text x="1101" y="269.32" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">Nonaktifkan Booking Cabang</text>
+  <rect x="284" y="324" width="230" height="92" rx="10" fill="#ffffff" stroke="#e8e3da" stroke-width="1" />
+  <text x="302" y="350" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#858585" text-anchor="start" letter-spacing="1">TOTAL BOOKING CABANG</text>
+  <text x="302" y="382" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#202020" text-anchor="start">7</text>
+  <text x="302" y="402" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#888888" text-anchor="start">Reservasi cabang Manislor</text>
+  <rect x="528" y="324" width="230" height="92" rx="10" fill="#ffffff" stroke="#e8e3da" stroke-width="1" />
+  <text x="546" y="350" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#858585" text-anchor="start" letter-spacing="1">BOOKING SELESAI</text>
+  <text x="546" y="382" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#2e7d32" text-anchor="start">6</text>
+  <text x="546" y="402" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#888888" text-anchor="start">Telah diselesaikan</text>
+  <rect x="772" y="324" width="230" height="92" rx="10" fill="#ffffff" stroke="#e8e3da" stroke-width="1" />
+  <text x="790" y="350" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#858585" text-anchor="start" letter-spacing="1">KAPSTER CABANG</text>
+  <text x="790" y="382" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#202020" text-anchor="start">2</text>
+  <text x="790" y="402" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#888888" text-anchor="start">Budi &amp; Agus</text>
+  <rect x="1016" y="324" width="230" height="92" rx="10" fill="#ffffff" stroke="#e8e3da" stroke-width="1" />
+  <text x="1034" y="350" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#858585" text-anchor="start" letter-spacing="1">LAYANAN AKTIF</text>
+  <text x="1034" y="382" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#202020" text-anchor="start">5</text>
+  <text x="1034" y="402" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#888888" text-anchor="start">Layanan tersedia</text>
+  <rect x="284" y="434" width="962" height="230" rx="10" fill="#ffffff" stroke="#e8e3da" stroke-width="1" />
+  <text x="306" y="466" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#b88b43" text-anchor="start" letter-spacing="1">PERINGKAT KAPSTER CABANG MANISLOR</text>
+  <rect x="306" y="490" width="918" height="44" rx="6" fill="#faf9f7" />
+  <text x="322" y="517" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#242424" text-anchor="start">#1  ·  Budi</text>
+  <text x="1208" y="517" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#555555" text-anchor="end">3 Selesai  |  Rp 230.000  |  ★ 5.0 (1 ulasan kapster)</text>
+  <rect x="306" y="546" width="918" height="44" rx="6" fill="#faf9f7" />
+  <text x="322" y="573" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#242424" text-anchor="start">#2  ·  Agus</text>
+  <text x="1208" y="573" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#555555" text-anchor="end">2 Selesai  |  Rp 75.000   |  ★ 4.0 (1 ulasan kapster)</text>
+</svg>

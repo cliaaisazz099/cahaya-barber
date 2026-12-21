@@ -848,18 +848,19 @@ function CustomerHome() {
                     style={{
                       display: 'flex',
                       justifyContent: 'space-between',
-                      alignItems: 'center',
+                      alignItems: 'flex-start',
+                      gap: '8px',
+                      flexWrap: 'wrap',
                       marginBottom: '12px',
                     }}
                   >
-                    <div
-                      style={{
-                        color: 'var(--gold)',
-                        fontSize: '16px',
-                        letterSpacing: '2px',
-                      }}
-                    >
-                      {'★'.repeat(r.rating)}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                      <div style={{ color: 'var(--gold)', fontSize: '12px', fontWeight: 700 }}>
+                        ✂ Kapster: {'★'.repeat(r.rating)}
+                      </div>
+                      <div style={{ color: '#4ade80', fontSize: '12px', fontWeight: 700 }}>
+                        🏪 Toko: {'★'.repeat(r.shop_rating ?? r.rating)}
+                      </div>
                     </div>
                     <span
                       style={{
@@ -874,17 +875,34 @@ function CustomerHome() {
                       Cabang {r.branch_id.toUpperCase()}
                     </span>
                   </div>
-                  <p
-                    style={{
-                      color: '#d1c4b7',
-                      fontSize: '13px',
-                      lineHeight: 1.7,
-                      fontStyle: 'italic',
-                      marginBottom: '16px',
-                    }}
-                  >
-                    "{r.comment || 'Pelanggan memberikan rating bintang tanpa ulasan tertulis.'}"
-                  </p>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}>
+                    <p
+                      style={{
+                        color: '#d1c4b7',
+                        fontSize: '12.5px',
+                        lineHeight: 1.6,
+                        fontStyle: 'italic',
+                        margin: 0,
+                      }}
+                    >
+                      <strong style={{ color: 'var(--gold)', fontStyle: 'normal' }}>Kapster: </strong>
+                      {r.comment ? `"${r.comment}"` : 'Rating bintang tanpa keterangan tertulis.'}
+                    </p>
+                    {r.shop_comment && (
+                      <p
+                        style={{
+                          color: '#c4d4c7',
+                          fontSize: '12.5px',
+                          lineHeight: 1.6,
+                          fontStyle: 'italic',
+                          margin: 0,
+                        }}
+                      >
+                        <strong style={{ color: '#4ade80', fontStyle: 'normal' }}>Toko: </strong>
+                        "{r.shop_comment}"
+                      </p>
+                    )}
+                  </div>
                 </div>
 
                 <div

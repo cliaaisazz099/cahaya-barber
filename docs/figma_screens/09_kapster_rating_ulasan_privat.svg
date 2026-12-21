@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="920" viewBox="0 0 1280 920">
+  <rect x="0" y="0" width="1280" height="920" fill="#f5f4f1" />
+  <rect x="0" y="0" width="250" height="920" rx="0" fill="#17110d" />
+  <rect x="0" y="0" width="250" height="920" rx="0" fill="#171717" />
+  <text x="125" y="42" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#c9a66b" text-anchor="middle" letter-spacing="4">CAHAYA</text>
+  <text x="125" y="62" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#c9a66b" text-anchor="middle" letter-spacing="3">PORTAL KAPSTER</text>
+  <line x1="20" y1="82" x2="230" y2="82" stroke="#343434" stroke-width="1" />
+  <text x="28" y="114" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#777777" text-anchor="start" letter-spacing="2">MENU KAPSTER</text>
+  <text x="32" y="156" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#aaaaaa" text-anchor="start">Jadwal &amp; Ringkasan</text>
+  <text x="32" y="200" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#aaaaaa" text-anchor="start">Data Booking</text>
+  <rect x="18" y="220" width="214" height="38" rx="7" fill="#292929" />
+  <text x="32" y="244" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#c9a66b" text-anchor="start">Rating &amp; Ulasan Saya</text>
+  <text x="32" y="288" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#aaaaaa" text-anchor="start">Laporan Harian &amp; Riwayat</text>
+  <line x1="20" y1="802" x2="230" y2="802" stroke="#343434" stroke-width="1" />
+  <circle cx="44" cy="834" r="18" fill="#c9a66b" />
+  <text x="44" y="839" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#171717" text-anchor="middle">B</text>
+  <text x="72" y="830" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="start">Budi</text>
+  <text x="72" y="846" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#c9a66b" text-anchor="start" letter-spacing="1">KAPSTER · MANISLOR</text>
+  <rect x="20" y="866" width="210" height="36" rx="6" fill="#171717" stroke="#444444" stroke-width="1" />
+  <text x="125" y="888.32" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#dddddd" text-anchor="middle">Keluar</text>
+  <text x="284" y="36" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#a18351" text-anchor="start" letter-spacing="2">KAPSTER PRIVATE PORTAL</text>
+  <text x="284" y="62" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#242424" text-anchor="start">Halo, Budi</text>
+  <rect x="970" y="22" width="276" height="52" rx="8" fill="#ffffff" stroke="#e7e2d8" stroke-width="1" />
+  <text x="986" y="40" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="9" font-weight="400" fill="#999999" text-anchor="start" letter-spacing="1.5">PENUGASAN CABANG</text>
+  <text x="986" y="59" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#2e7d32" text-anchor="start">Cabang Manislor · ● Buka</text>
+  <line x1="284" y1="88" x2="1246" y2="88" stroke="#dedbd5" stroke-width="1" />
+  <text x="284" y="114" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#b88b43" text-anchor="start" letter-spacing="2">PRIVATE BARBER RATING &amp; FEEDBACK</text>
+  <text x="284" y="142" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#1f1b16" text-anchor="start">Rating &amp; Ulasan Pribadi (Budi)</text>
+  <text x="284" y="165" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#777777" text-anchor="start">Hanya menampilkan rating &amp; keterangan pelanggan untuk layanan Anda sendiri (privat).</text>
+  <rect x="284" y="194" width="230" height="92" rx="10" fill="#ffffff" stroke="#e8e3da" stroke-width="1" />
+  <text x="302" y="220" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#858585" text-anchor="start" letter-spacing="1">RATING SAYA</text>
+  <text x="302" y="252" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#b88b43" text-anchor="start">★ 5.0 / 5.0</text>
+  <text x="302" y="272" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#888888" text-anchor="start">Rating pribadi kapster</text>
+  <rect x="528" y="194" width="230" height="92" rx="10" fill="#ffffff" stroke="#e8e3da" stroke-width="1" />
+  <text x="546" y="220" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#858585" text-anchor="start" letter-spacing="1">TOTAL ULASAN SAYA</text>
+  <text x="546" y="252" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#202020" text-anchor="start">1</text>
+  <text x="546" y="272" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#888888" text-anchor="start">Ulasan terverifikasi</text>
+  <rect x="772" y="194" width="230" height="92" rx="10" fill="#ffffff" stroke="#e8e3da" stroke-width="1" />
+  <text x="790" y="220" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#858585" text-anchor="start" letter-spacing="1">KEPUASAN (4-5★)</text>
+  <text x="790" y="252" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#2e7d32" text-anchor="start">100%</text>
+  <text x="790" y="272" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#888888" text-anchor="start">Pelayanan prima</text>
+  <rect x="1016" y="194" width="230" height="92" rx="10" fill="#ffffff" stroke="#e8e3da" stroke-width="1" />
+  <text x="1034" y="220" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#858585" text-anchor="start" letter-spacing="1">BINTANG 5 SEMPURNA</text>
+  <text x="1034" y="252" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#202020" text-anchor="start">1 ulasan</text>
+  <text x="1034" y="272" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#888888" text-anchor="start">Penilaian sempurna</text>
+  <rect x="284" y="312" width="962" height="300" rx="12" fill="#ffffff" stroke="#e8e3da" stroke-width="1" />
+  <text x="308" y="344" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#b88b43" text-anchor="start" letter-spacing="1">ULASAN PELANGGAN UNTUK BUDI</text>
+  <rect x="308" y="366" width="914" height="118" rx="8" fill="#faf8f5" stroke="#e5dfd5" stroke-width="1" />
+  <text x="326" y="394" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#262626" text-anchor="start">Dimas Anggara  ·  CB-MN-261114-01</text>
+  <text x="1204" y="394" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#b88b43" text-anchor="end">★★★★★ (5/5)</text>
+  <text x="326" y="424" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#444444" text-anchor="start">&quot;Potongan rambut Mas Budi rapi banget dan detail! Tempatnya nyaman dan wangi.&quot;</text>
+  <text x="326" y="456" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#888888" text-anchor="start">Layanan: Classic Haircut</text>
+</svg>

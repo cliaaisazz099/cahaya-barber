@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="920" viewBox="0 0 1280 920">
+  <rect x="0" y="0" width="1280" height="920" fill="#f5f4f1" />
+  <rect x="0" y="0" width="250" height="920" rx="0" fill="#17110d" />
+  <rect x="0" y="0" width="250" height="920" rx="0" fill="#171717" />
+  <text x="125" y="42" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#c9a66b" text-anchor="middle" letter-spacing="4">CAHAYA</text>
+  <text x="125" y="62" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#c9a66b" text-anchor="middle" letter-spacing="3">OWNER PORTAL</text>
+  <line x1="20" y1="82" x2="230" y2="82" stroke="#343434" stroke-width="1" />
+  <text x="28" y="114" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#777777" text-anchor="start" letter-spacing="2">MENU OWNER</text>
+  <rect x="18" y="132" width="214" height="38" rx="7" fill="#292929" />
+  <text x="32" y="156" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#c9a66b" text-anchor="start">Dashboard</text>
+  <text x="32" y="200" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#aaaaaa" text-anchor="start">Booking (Read-Only)</text>
+  <text x="32" y="244" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#aaaaaa" text-anchor="start">Kapster</text>
+  <text x="32" y="288" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#aaaaaa" text-anchor="start">Layanan</text>
+  <text x="32" y="332" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#aaaaaa" text-anchor="start">Ulasan</text>
+  <text x="32" y="376" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#aaaaaa" text-anchor="start">Chat Pelanggan</text>
+  <text x="32" y="420" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#aaaaaa" text-anchor="start">Chat Admin Cabang</text>
+  <text x="32" y="464" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#aaaaaa" text-anchor="start">Peringkat Kapster</text>
+  <line x1="20" y1="802" x2="230" y2="802" stroke="#343434" stroke-width="1" />
+  <circle cx="44" cy="834" r="18" fill="#c9a66b" />
+  <text x="44" y="839" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#171717" text-anchor="middle">Y</text>
+  <text x="72" y="830" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="start">Yayat Nurhidayat</text>
+  <text x="72" y="846" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#c9a66b" text-anchor="start" letter-spacing="1">OWNER · ALL BRANCHES</text>
+  <rect x="20" y="866" width="210" height="36" rx="6" fill="#171717" stroke="#444444" stroke-width="1" />
+  <text x="125" y="888.32" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#dddddd" text-anchor="middle">Keluar</text>
+  <text x="284" y="36" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#a18351" text-anchor="start" letter-spacing="2">OWNER EXECUTIVE PORTAL</text>
+  <text x="284" y="62" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#242424" text-anchor="start">Cahaya Barber — Semua Cabang</text>
+  <rect x="970" y="22" width="276" height="52" rx="8" fill="#ffffff" stroke="#e7e2d8" stroke-width="1" />
+  <text x="986" y="40" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="9" font-weight="400" fill="#999999" text-anchor="start" letter-spacing="1.5">AKSES</text>
+  <text x="986" y="59" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#242424" text-anchor="start">Semua Cabang (Owner)</text>
+  <line x1="284" y1="88" x2="1246" y2="88" stroke="#dedbd5" stroke-width="1" />
+  <text x="284" y="114" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#b88b43" text-anchor="start" letter-spacing="2">OWNER OVERVIEW</text>
+  <text x="284" y="142" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#1f1b16" text-anchor="start">Dashboard Monitoring Seluruh Cabang</text>
+  <text x="284" y="165" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#777777" text-anchor="start">Owner memantau seluruh booking secara read-only, serta mengelola penuh data Kapster &amp; Layanan.</text>
+  <rect x="284" y="194" width="230" height="92" rx="10" fill="#ffffff" stroke="#e8e3da" stroke-width="1" />
+  <text x="302" y="220" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#858585" text-anchor="start" letter-spacing="1">TOTAL BOOKING (ALL)</text>
+  <text x="302" y="252" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#202020" text-anchor="start">16</text>
+  <text x="302" y="272" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#888888" text-anchor="start">Semua cabang gabungan</text>
+  <rect x="528" y="194" width="230" height="92" rx="10" fill="#ffffff" stroke="#e8e3da" stroke-width="1" />
+  <text x="546" y="220" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#858585" text-anchor="start" letter-spacing="1">BOOKING SELESAI</text>
+  <text x="546" y="252" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#2e7d32" text-anchor="start">12</text>
+  <text x="546" y="272" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#888888" text-anchor="start">Layanan terselesaikan</text>
+  <rect x="772" y="194" width="230" height="92" rx="10" fill="#ffffff" stroke="#e8e3da" stroke-width="1" />
+  <text x="790" y="220" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#858585" text-anchor="start" letter-spacing="1">KAPSTER AKTIF</text>
+  <text x="790" y="252" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#202020" text-anchor="start">6</text>
+  <text x="790" y="272" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#888888" text-anchor="start">Budi · Agus · Eka · Heri · Ilham · Taufik</text>
+  <rect x="1016" y="194" width="230" height="92" rx="10" fill="#ffffff" stroke="#e8e3da" stroke-width="1" />
+  <text x="1034" y="220" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#858585" text-anchor="start" letter-spacing="1">LAYANAN AKTIF</text>
+  <text x="1034" y="252" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#202020" text-anchor="start">5</text>
+  <text x="1034" y="272" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#888888" text-anchor="start">1 diarsipkan (Hair Spa)</text>
+  <rect x="284" y="312" width="310" height="94" rx="8" fill="#ffffff" stroke="#e8e3da" stroke-width="1" />
+  <text x="300" y="340" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#242424" text-anchor="start">Cabang Manislor</text>
+  <text x="300" y="360" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#777777" text-anchor="start">Jl. Raya Manislor No. 45, Kec.…</text>
+  <rect x="300" y="372" width="118" height="22" rx="11" fill="#22c55e" fill-opacity="0.18" stroke="#b8d9c0" stroke-width="1" />
+  <text x="359" y="386.5" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#2e7d32" text-anchor="middle">● BOOKING BUKA</text>
+  <rect x="610" y="312" width="310" height="94" rx="8" fill="#ffffff" stroke="#e8e3da" stroke-width="1" />
+  <text x="626" y="340" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#242424" text-anchor="start">Cabang Jalaksana</text>
+  <text x="626" y="360" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#777777" text-anchor="start">Jl. Raya Jalaksana No. 112, Kec.…</text>
+  <rect x="626" y="372" width="118" height="22" rx="11" fill="#22c55e" fill-opacity="0.18" stroke="#b8d9c0" stroke-width="1" />
+  <text x="685" y="386.5" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#2e7d32" text-anchor="middle">● BOOKING BUKA</text>
+  <rect x="936" y="312" width="310" height="94" rx="8" fill="#ffffff" stroke="#e8e3da" stroke-width="1" />
+  <text x="952" y="340" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#242424" text-anchor="start">Cabang Veteran</text>
+  <text x="952" y="360" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#777777" text-anchor="start">Jl. Veteran No. 28, Purwawinangun, Kab.…</text>
+  <rect x="952" y="372" width="118" height="22" rx="11" fill="#22c55e" fill-opacity="0.18" stroke="#b8d9c0" stroke-width="1" />
+  <text x="1011" y="386.5" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#2e7d32" text-anchor="middle">● BOOKING BUKA</text>
+  <rect x="284" y="424" width="962" height="260" rx="10" fill="#ffffff" stroke="#e8e3da" stroke-width="1" />
+  <text x="306" y="456" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#b88b43" text-anchor="start" letter-spacing="1">PEMANTAUAN BOOKING TERBARU (READ-ONLY — DIKELOLA ADMIN CABANG &amp; KAPSTER)</text>
+  <rect x="306" y="480" width="918" height="38" rx="6" fill="#faf9f7" />
+  <text x="320" y="504" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#242424" text-anchor="start">CB-VT-261115-01 · Bambang Pamungkas · Veteran · Kapster Ilham · Hair Coloring</text>
+  <rect x="1108" y="488" width="102" height="22" rx="11" fill="#c69b64" fill-opacity="0.18" stroke="#c69b64" stroke-width="1" />
+  <text x="1159" y="502.5" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#555555" text-anchor="middle">PENDING</text>
+  <rect x="306" y="528" width="918" height="38" rx="6" fill="#faf9f7" />
+  <text x="320" y="552" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#242424" text-anchor="start">CB-MN-261115-02 · Kevin Sanjaya · Manislor · Kapster Agus · Textured Perm</text>
+  <rect x="1108" y="536" width="102" height="22" rx="11" fill="#c69b64" fill-opacity="0.18" stroke="#c69b64" stroke-width="1" />
+  <text x="1159" y="550.5" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#555555" text-anchor="middle">CONFIRMED</text>
+  <rect x="306" y="576" width="918" height="38" rx="6" fill="#faf9f7" />
+  <text x="320" y="600" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#242424" text-anchor="start">CB-JL-261115-01 · Farhan Maulana · Jalaksana · Kapster Eka · Classic Haircut</text>
+  <rect x="1108" y="584" width="102" height="22" rx="11" fill="#c69b64" fill-opacity="0.18" stroke="#c69b64" stroke-width="1" />
+  <text x="1159" y="598.5" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#555555" text-anchor="middle">CONFIRMED</text>
+  <rect x="306" y="624" width="918" height="38" rx="6" fill="#faf9f7" />
+  <text x="320" y="648" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#242424" text-anchor="start">CB-VT-261115-02 · Rian Ardianto · Veteran · Kapster Taufik · Head &amp; Shoulder Massage</text>
+  <rect x="1108" y="632" width="102" height="22" rx="11" fill="#c69b64" fill-opacity="0.18" stroke="#c69b64" stroke-width="1" />
+  <text x="1159" y="646.5" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#555555" text-anchor="middle">CONFIRMED</text>
+</svg>

@@ -79,7 +79,9 @@ export type DbBooking = {
   status: 'pending' | 'confirmed' | 'completed' | 'cancelled'
   has_reviewed: boolean
   review_rating: number | null
+  review_shop_rating?: number | null
   review_comment: string | null
+  review_shop_comment?: string | null
   reviewed_at: string | null
   created_at: string
 }
@@ -95,7 +97,9 @@ export type DbReview = {
   barber_name: string
   service_name: string
   rating: number
+  shop_rating?: number | null
   comment: string | null
+  shop_comment?: string | null
   created_at: string
 }
 
@@ -870,10 +874,14 @@ export const supabaseDb = {
     barberName: string
     serviceName: string
     rating: number
+    shopRating: number
     comment?: string
+    shopComment?: string
   }): Promise<DbReview> {
     const cleanRating = Math.min(5, Math.max(1, Math.round(payload.rating)))
+    const cleanShopRating = Math.min(5, Math.max(1, Math.round(payload.shopRating)))
     const cleanComment = payload.comment?.trim() || ''
+    const cleanShopComment = payload.shopComment?.trim() || ''
 
     const { data, error } = await supabase
       .from('reviews')
@@ -887,7 +895,9 @@ export const supabaseDb = {
         barber_name: payload.barberName,
         service_name: payload.serviceName,
         rating: cleanRating,
+        shop_rating: cleanShopRating,
         comment: cleanComment,
+        shop_comment: cleanShopComment,
       })
       .select('*')
       .single()

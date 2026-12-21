@@ -1122,6 +1122,7 @@ export function AdminReviewsView() {
 
   const [reviews, setReviews] = useState<DbReview[]>([])
   const [loading, setLoading] = useState(true)
+  const [ratingTarget, setRatingTarget] = useState<'shop' | 'barber'>('shop')
   const [filterRating, setFilterRating] = useState<'all' | '5' | '4' | 'low'>('all')
   const [search, setSearch] = useState('')
 
@@ -1154,11 +1155,14 @@ export function AdminReviewsView() {
     }
   }, [userBranchId, loadReviews])
 
+  const getShopRating = (r: DbReview) => r.shop_rating ?? r.rating
+
   const filteredReviews = useMemo(() => {
     return reviews.filter((r) => {
-      if (filterRating === '5' && r.rating !== 5) return false
-      if (filterRating === '4' && r.rating !== 4) return false
-      if (filterRating === 'low' && r.rating > 3) return false
+      const targetScore = ratingTarget === 'shop' ? getShopRating(r) : r.rating
+      if (filterRating === '5' && targetScore !== 5) return false
+      if (filterRating === '4' && targetScore !== 4) return false
+      if (filterRating === 'low' && targetScore > 3) return false
 
       const q = search.trim().toLowerCase()
       if (q) {
@@ -1166,27 +1170,48 @@ export function AdminReviewsView() {
         const matchComment = r.comment
           ? r.comment.toLowerCase().includes(q)
           : false
+        const matchShopComment = r.shop_comment
+          ? r.shop_comment.toLowerCase().includes(q)
+          : false
         const matchBarber = r.barber_name.toLowerCase().includes(q)
         const matchCode = r.booking_code?.toLowerCase().includes(q)
-        if (!matchName && !matchComment && !matchBarber && !matchCode) return false
+        if (!matchName && !matchComment && !matchShopComment && !matchBarber && !matchCode) return false
       }
 
       return true
     })
-  }, [reviews, filterRating, search])
+  }, [reviews, ratingTarget, filterRating, search])
 
   const totalReviews = reviews.length
-  const averageRating = useMemo(() => {
+  const averageShopRating = useMemo(() => {
+    if (reviews.length === 0) return '0.0'
+    const sum = reviews.reduce((acc, r) => acc + (r.shop_rating ?? r.rating), 0)
+    return (sum / reviews.length).toFixed(1)
+  }, [reviews])
+
+  const averageBarberRating = useMemo(() => {
     if (reviews.length === 0) return '0.0'
     const sum = reviews.reduce((acc, r) => acc + r.rating, 0)
     return (sum / reviews.length).toFixed(1)
   }, [reviews])
 
-  const star5Count = reviews.filter((r) => r.rating === 5).length
-  const star4Count = reviews.filter((r) => r.rating === 4).length
-  const satisfactionRate =
+  const shopStar5Count = reviews.filter((r) => (r.shop_rating ?? r.rating) === 5).length
+  const star5Count = reviews.filter((r) =>
+    (ratingTarget === 'shop' ? r.shop_rating ?? r.rating : r.rating) === 5
+  ).length
+  const star4Count = reviews.filter((r) =>
+    (ratingTarget === 'shop' ? r.shop_rating ?? r.rating : r.rating) === 4
+  ).length
+  const lowStarCount = reviews.filter((r) =>
+    (ratingTarget === 'shop' ? r.shop_rating ?? r.rating : r.rating) <= 3
+  ).length
+  const shopSatisfactionRate =
     reviews.length > 0
-      ? Math.round(((star5Count + star4Count) / reviews.length) * 100)
+      ? Math.round(
+          (reviews.filter((r) => (r.shop_rating ?? r.rating) >= 4).length /
+            reviews.length) *
+            100
+        )
       : 100
 
   const formatDate = (isoString: string) => {
@@ -1223,32 +1248,49 @@ export function AdminReviewsView() {
 
       <section className="barber-summary" style={{ marginBottom: '20px' }}>
         <div className="barber-summary-card">
-          <span>RATA-RATA RATING</span>
+          <span>RATING TOKO / CABANG</span>
           <strong style={{ fontSize: '24px', color: '#b88b43' }}>
-            ⭐ {averageRating}{' '}
+            🏪 {averageShopRating}{' '}
             <small
               style={{ fontSize: '13px', color: '#777', fontWeight: 400 }}
             >
               / 5.0
             </small>
           </strong>
+          <small style={{ color: '#888', marginTop: '4px', fontSize: '11px' }}>
+            Kepuasan toko (4-5★): {shopSatisfactionRate}%
+          </small>
+        </div>
+
+        <div className="barber-summary-card">
+          <span>RATING RATA-RATA KAPSTER</span>
+          <strong style={{ fontSize: '24px', color: '#9a7037' }}>
+            ✂ {averageBarberRating}{' '}
+            <small
+              style={{ fontSize: '13px', color: '#777', fontWeight: 400 }}
+            >
+              / 5.0
+            </small>
+          </strong>
+          <small style={{ color: '#888', marginTop: '4px', fontSize: '11px' }}>
+            Penilaian layanan cukur kapster
+          </small>
         </div>
 
         <div className="barber-summary-card">
           <span>TOTAL ULASAN</span>
           <strong>{loading ? '...' : totalReviews}</strong>
+          <small style={{ color: '#888', marginTop: '4px', fontSize: '11px' }}>
+            Testimoni pelanggan terverifikasi
+          </small>
         </div>
 
         <div className="barber-summary-card">
-          <span>TINGKAT KEPUASAN (4-5★)</span>
-          <strong style={{ fontSize: '22px', color: '#2e7d32' }}>
-            {satisfactionRate}%
-          </strong>
-        </div>
-
-        <div className="barber-summary-card">
-          <span>BINTANG 5 SEMPURNA</span>
-          <strong>{star5Count} ulasan</strong>
+          <span>BINTANG 5 TOKO</span>
+          <strong style={{ color: '#2e7d32' }}>{shopStar5Count} ulasan</strong>
+          <small style={{ color: '#888', marginTop: '4px', fontSize: '11px' }}>
+            Penilaian sempurna untuk cabang
+          </small>
         </div>
       </section>
 
@@ -1256,16 +1298,27 @@ export function AdminReviewsView() {
         <div className="barber-content-header">
           <div>
             <span className="barber-eyebrow">VERIFIED REVIEWS</span>
-            <h2>Daftar Testimoni</h2>
+            <h2>Daftar Testimoni (Kapster &amp; Toko Terpisah)</h2>
           </div>
 
-          <input
-            className="barber-search"
-            type="search"
-            placeholder="Cari pelanggan, kapster, atau komentar..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center' }}>
+            <select
+              className="barber-assign-select"
+              style={{ minWidth: '170px', maxWidth: '220px', padding: '10px 12px', fontSize: '12px' }}
+              value={ratingTarget}
+              onChange={(e) => setRatingTarget(e.target.value as 'shop' | 'barber')}
+            >
+              <option value="shop">Filter via Rating Toko</option>
+              <option value="barber">Filter via Rating Kapster</option>
+            </select>
+            <input
+              className="barber-search"
+              type="search"
+              placeholder="Cari pelanggan, kapster, atau komentar..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
         </div>
 
         <div className="barber-tabs" style={{ marginBottom: '20px' }}>
@@ -1282,7 +1335,7 @@ export function AdminReviewsView() {
             className={`barber-tab ${filterRating === '5' ? 'active' : ''}`}
             onClick={() => setFilterRating('5')}
           >
-            5 Bintang ★★★★★
+            5 Bintang ({ratingTarget === 'shop' ? 'Toko' : 'Kapster'})
             <span>{star5Count}</span>
           </button>
           <button
@@ -1290,7 +1343,7 @@ export function AdminReviewsView() {
             className={`barber-tab ${filterRating === '4' ? 'active' : ''}`}
             onClick={() => setFilterRating('4')}
           >
-            4 Bintang ★★★★
+            4 Bintang ({ratingTarget === 'shop' ? 'Toko' : 'Kapster'})
             <span>{star4Count}</span>
           </button>
           <button
@@ -1298,8 +1351,8 @@ export function AdminReviewsView() {
             className={`barber-tab ${filterRating === 'low' ? 'active' : ''}`}
             onClick={() => setFilterRating('low')}
           >
-            1 - 3 Bintang
-            <span>{reviews.filter((r) => r.rating <= 3).length}</span>
+            1 - 3 Bintang ({ratingTarget === 'shop' ? 'Toko' : 'Kapster'})
+            <span>{lowStarCount}</span>
           </button>
         </div>
 
@@ -1372,35 +1425,85 @@ export function AdminReviewsView() {
                       )}
                     </div>
 
-                    <div style={{ textAlign: 'right' }}>
+                    <div style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', gap: '3px', alignItems: 'flex-end' }}>
                       <span
                         style={{
-                          color: '#b88b43',
-                          fontSize: '14px',
-                          letterSpacing: '2px',
+                          fontSize: '11px',
+                          fontWeight: 700,
+                          color: '#8f6224',
+                          background: '#faf5ec',
+                          border: '1px solid #ead9ba',
+                          padding: '2px 7px',
+                          borderRadius: '4px',
                         }}
                       >
-                        {'★'.repeat(r.rating)}
-                        <span style={{ color: '#ddd' }}>
-                          {'★'.repeat(5 - r.rating)}
-                        </span>
+                        ✂ Kapster: ★ {r.rating}/5
+                      </span>
+                      <span
+                        style={{
+                          fontSize: '11px',
+                          fontWeight: 700,
+                          color: '#2e7d32',
+                          background: '#eff9f1',
+                          border: '1px solid #c9e5cf',
+                          padding: '2px 7px',
+                          borderRadius: '4px',
+                        }}
+                      >
+                        🏪 Toko: ★ {getShopRating(r)}/5
                       </span>
                     </div>
                   </div>
 
-                  <p
-                    style={{
-                      color: r.comment ? '#444' : '#888',
-                      fontSize: '13px',
-                      lineHeight: '1.6',
-                      margin: '12px 0 16px',
-                      fontStyle: 'italic',
-                    }}
-                  >
-                    {r.comment
-                      ? `"${r.comment}"`
-                      : '(Rating bintang tanpa ulasan tertulis)'}
-                  </p>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', margin: '10px 0 16px' }}>
+                    <div
+                      style={{
+                        padding: '9px 12px',
+                        borderRadius: '6px',
+                        background: '#faf7f2',
+                        border: '1px solid #eee5d6',
+                      }}
+                    >
+                      <small style={{ display: 'block', fontSize: '10px', fontWeight: 700, color: '#8f6224', marginBottom: '3px' }}>
+                        KETERANGAN KAPSTER ({r.barber_name})
+                      </small>
+                      <p
+                        style={{
+                          color: r.comment ? '#333' : '#888',
+                          fontSize: '12.5px',
+                          lineHeight: '1.5',
+                          margin: 0,
+                          fontStyle: 'italic',
+                        }}
+                      >
+                        {r.comment ? `"${r.comment}"` : '(Tanpa keterangan kapster)'}
+                      </p>
+                    </div>
+
+                    <div
+                      style={{
+                        padding: '9px 12px',
+                        borderRadius: '6px',
+                        background: '#f5faf6',
+                        border: '1px solid #dceee0',
+                      }}
+                    >
+                      <small style={{ display: 'block', fontSize: '10px', fontWeight: 700, color: '#2e7d32', marginBottom: '3px' }}>
+                        CATATAN TOKO (CABANG {r.branch_id.toUpperCase()})
+                      </small>
+                      <p
+                        style={{
+                          color: r.shop_comment ? '#333' : '#888',
+                          fontSize: '12.5px',
+                          lineHeight: '1.5',
+                          margin: 0,
+                          fontStyle: 'italic',
+                        }}
+                      >
+                        {r.shop_comment ? `"${r.shop_comment}"` : '(Tanpa catatan cabang)'}
+                      </p>
+                    </div>
+                  </div>
                 </div>
 
                 <div
@@ -2375,7 +2478,7 @@ export function AdminBarberRankingsView() {
                 <th>CABANG</th>
                 <th>BOOKING SELESAI</th>
                 <th>ESTIMASI OMZET</th>
-                <th>RATING KEPUASAN</th>
+                <th>RATING KAPSTER</th>
                 <th>STATUS POPULARITAS</th>
               </tr>
             </thead>

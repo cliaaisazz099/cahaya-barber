@@ -172,9 +172,11 @@ export default function CustomerDashboard() {
     }
   })
 
-  // Review states
+  // Review states (dipisah: rating + keterangan kapster & rating + catatan toko/cabang)
   const [reviewRating, setReviewRating] = useState(5)
+  const [reviewShopRating, setReviewShopRating] = useState(5)
   const [reviewComment, setReviewComment] = useState('')
+  const [reviewShopComment, setReviewShopComment] = useState('')
   const [reviewError, setReviewError] = useState('')
   const [submittingReview, setSubmittingReview] = useState(false)
 
@@ -593,10 +595,15 @@ export default function CustomerDashboard() {
         barberName,
         serviceName,
         rating: reviewRating,
+        shopRating: reviewShopRating,
         comment: reviewComment,
+        shopComment: reviewShopComment,
       })
 
+      setReviewRating(5)
+      setReviewShopRating(5)
       setReviewComment('')
+      setReviewShopComment('')
       localStorage.removeItem('cahaya_customer_active_booking_id')
       await loadCustomerData()
       showToast({
@@ -1319,30 +1326,117 @@ export default function CustomerDashboard() {
                         <h4 style={{ margin: '8px 0 6px', fontSize: '18px', color: '#f5eee5' }}>
                           Bagaimana Pengalaman Cukurmu?
                         </h4>
-                        <p style={{ color: '#b7a797', fontSize: '13px', marginBottom: '12px' }}>
-                          Beri ulasan untuk Mas <strong>{ticketBarber}</strong> di Cabang <strong>{ticketBranch}</strong>.
+                        <p style={{ color: '#b7a797', fontSize: '13px', marginBottom: '14px' }}>
+                          Berikan penilaian terpisah untuk kapster dan toko setelah kunjungan Anda selesai.
                         </p>
 
-                        <StarRatingInput value={reviewRating} onChange={setReviewRating} />
-
-                        <textarea
-                          rows={3}
-                          placeholder="Tuliskan pengalaman Anda (opsional)..."
-                          value={reviewComment}
-                          onChange={(e) => setReviewComment(e.target.value)}
+                        <div
                           style={{
-                            width: '100%',
-                            padding: '12px 14px',
-                            background: '#100d0b',
-                            border: '1px solid #57402b',
-                            borderRadius: '6px',
-                            color: '#f5eee5',
-                            fontSize: '13px',
-                            fontFamily: 'inherit',
-                            boxSizing: 'border-box',
-                            marginTop: '10px',
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))',
+                            gap: '12px',
+                            marginBottom: '12px',
+                            textAlign: 'left',
                           }}
-                        />
+                        >
+                          <div
+                            style={{
+                              padding: '14px',
+                              background: '#17110d',
+                              border: '1px solid #493523',
+                              borderRadius: '8px',
+                              display: 'flex',
+                              flexDirection: 'column',
+                              gap: '8px',
+                            }}
+                          >
+                            <div>
+                              <span
+                                style={{
+                                  display: 'block',
+                                  fontSize: '11px',
+                                  fontWeight: 700,
+                                  color: '#c9a66b',
+                                  letterSpacing: '0.8px',
+                                  marginBottom: '4px',
+                                }}
+                              >
+                                1. RATING &amp; KETERANGAN KAPSTER ({ticketBarber})
+                              </span>
+                              <small style={{ display: 'block', color: '#998a7b', fontSize: '11px' }}>
+                                Kerapian, hasil cukur &amp; pelayanan kapster
+                              </small>
+                            </div>
+                            <StarRatingInput value={reviewRating} onChange={setReviewRating} />
+                            <textarea
+                              rows={3}
+                              placeholder={`Keterangan untuk Mas ${ticketBarber} (opsional)...`}
+                              value={reviewComment}
+                              onChange={(e) => setReviewComment(e.target.value)}
+                              style={{
+                                width: '100%',
+                                padding: '10px 12px',
+                                background: '#100d0b',
+                                border: '1px solid #57402b',
+                                borderRadius: '6px',
+                                color: '#f5eee5',
+                                fontSize: '12.5px',
+                                fontFamily: 'inherit',
+                                boxSizing: 'border-box',
+                                resize: 'vertical',
+                              }}
+                            />
+                          </div>
+
+                          <div
+                            style={{
+                              padding: '14px',
+                              background: '#17110d',
+                              border: '1px solid #493523',
+                              borderRadius: '8px',
+                              display: 'flex',
+                              flexDirection: 'column',
+                              gap: '8px',
+                            }}
+                          >
+                            <div>
+                              <span
+                                style={{
+                                  display: 'block',
+                                  fontSize: '11px',
+                                  fontWeight: 700,
+                                  color: '#c9a66b',
+                                  letterSpacing: '0.8px',
+                                  marginBottom: '4px',
+                                }}
+                              >
+                                2. RATING &amp; CATATAN TOKO (Cabang {ticketBranch})
+                              </span>
+                              <small style={{ display: 'block', color: '#998a7b', fontSize: '11px' }}>
+                                Kebersihan, kenyamanan &amp; fasilitas cabang
+                              </small>
+                            </div>
+                            <StarRatingInput value={reviewShopRating} onChange={setReviewShopRating} />
+                            <textarea
+                              rows={3}
+                              placeholder={`Catatan untuk Cabang ${ticketBranch} (opsional)...`}
+                              value={reviewShopComment}
+                              onChange={(e) => setReviewShopComment(e.target.value)}
+                              style={{
+                                width: '100%',
+                                padding: '10px 12px',
+                                background: '#100d0b',
+                                border: '1px solid #57402b',
+                                borderRadius: '6px',
+                                color: '#f5eee5',
+                                fontSize: '12.5px',
+                                fontFamily: 'inherit',
+                                boxSizing: 'border-box',
+                                resize: 'vertical',
+                              }}
+                            />
+                          </div>
+                        </div>
 
                         {reviewError && (
                           <div style={{ color: '#ef4444', fontSize: '12px', marginTop: '8px' }}>
@@ -1364,11 +1458,45 @@ export default function CustomerDashboard() {
                         <div style={{ fontSize: '26px', color: '#22c55e', marginBottom: '6px' }}>
                           ✓
                         </div>
-                        <h4 style={{ margin: '0 0 6px', color: '#f5eee5' }}>
+                        <h4 style={{ margin: '0 0 10px', color: '#f5eee5' }}>
                           Ulasan Terkirim
                         </h4>
-                        <div style={{ color: '#fbbf24', fontSize: '20px', letterSpacing: '3px' }}>
-                          {'★'.repeat(liveActiveBooking.review_rating || 5)}
+                        <div
+                          style={{
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
+                            gap: '12px',
+                            textAlign: 'left',
+                            fontSize: '13px',
+                            color: '#d1c4b7',
+                          }}
+                        >
+                          <div style={{ padding: '10px 12px', background: '#17110d', borderRadius: '6px', border: '1px solid #3c2b1d' }}>
+                            <span style={{ display: 'block', fontSize: '11px', color: '#998a7b' }}>
+                              Rating Kapster ({ticketBarber})
+                            </span>
+                            <span style={{ color: '#fbbf24', fontSize: '17px', letterSpacing: '2px' }}>
+                              {'★'.repeat(liveActiveBooking.review_rating || 5)}
+                            </span>
+                            {liveActiveBooking.review_comment && (
+                              <p style={{ margin: '6px 0 0', fontSize: '12px', color: '#cbbba8', fontStyle: 'italic' }}>
+                                "{liveActiveBooking.review_comment}"
+                              </p>
+                            )}
+                          </div>
+                          <div style={{ padding: '10px 12px', background: '#17110d', borderRadius: '6px', border: '1px solid #3c2b1d' }}>
+                            <span style={{ display: 'block', fontSize: '11px', color: '#998a7b' }}>
+                              Rating Toko (Cabang {ticketBranch})
+                            </span>
+                            <span style={{ color: '#fbbf24', fontSize: '17px', letterSpacing: '2px' }}>
+                              {'★'.repeat(liveActiveBooking.review_shop_rating || liveActiveBooking.review_rating || 5)}
+                            </span>
+                            {liveActiveBooking.review_shop_comment && (
+                              <p style={{ margin: '6px 0 0', fontSize: '12px', color: '#cbbba8', fontStyle: 'italic' }}>
+                                "{liveActiveBooking.review_shop_comment}"
+                              </p>
+                            )}
+                          </div>
                         </div>
                       </div>
                     )}

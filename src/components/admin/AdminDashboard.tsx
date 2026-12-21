@@ -450,7 +450,7 @@ export default function AdminDashboard() {
                 <th>CABANG</th>
                 <th>BOOKING SELESAI</th>
                 <th>ESTIMASI OMZET</th>
-                <th>KEPUASAN (RATING)</th>
+                <th>RATING KAPSTER</th>
               </tr>
             </thead>
             <tbody>

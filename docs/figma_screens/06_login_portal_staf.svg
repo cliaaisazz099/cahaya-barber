@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="920" viewBox="0 0 1280 920">
+  <rect x="0" y="0" width="1280" height="920" fill="#101010" />
+  <rect x="410" y="155" width="460" height="610" rx="8" fill="#191919" stroke="#343027" stroke-width="1" />
+  <text x="640" y="212" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#d6b477" text-anchor="middle" letter-spacing="5">CAHAYA</text>
+  <text x="640" y="234" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#d6b477" text-anchor="middle" letter-spacing="3">BARBER SHOP · STAFF PORTAL</text>
+  <line x1="446" y1="254" x2="834" y2="254" stroke="#333333" stroke-width="1" />
+  <text x="446" y="286" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#c6a66c" text-anchor="start" letter-spacing="2.5">STAFF ACCESS</text>
+  <text x="446" y="318" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#f5f5f5" text-anchor="start">Masuk ke Portal Staf</text>
+  <text x="446" y="344" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#999999" text-anchor="start">Login sesuai peran: 6 Kapster, 3 Admin Cabang, atau Owner.</text>
+  <text x="446" y="386" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#dddddd" text-anchor="start">Email Staf *</text>
+  <rect x="446" y="398" width="388" height="44" rx="4" fill="#222222" stroke="#3a3a3a" stroke-width="1" />
+  <text x="462" y="425" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#ffffff" text-anchor="start">kapster.budi@cahayabarber.com</text>
+  <text x="446" y="472" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#dddddd" text-anchor="start">Password *</text>
+  <rect x="446" y="484" width="388" height="44" rx="4" fill="#222222" stroke="#3a3a3a" stroke-width="1" />
+  <text x="462" y="511" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#ffffff" text-anchor="start">••••••••••••</text>
+  <rect x="446" y="554" width="388" height="44" rx="6" fill="#c6a66c" />
+  <text x="640" y="580.32" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#171717" text-anchor="middle">Masuk sebagai Kapster →</text>
+  <rect x="446" y="610" width="188" height="38" rx="6" fill="#222222" stroke="#c6a66c" stroke-width="1" />
+  <text x="540" y="632.96" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#e1bd88" text-anchor="middle">Masuk Admin Cabang →</text>
+  <rect x="646" y="610" width="188" height="38" rx="6" fill="#222222" stroke="#c6a66c" stroke-width="1" />
+  <text x="740" y="632.96" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#e1bd88" text-anchor="middle">Masuk Owner →</text>
+  <rect x="446" y="666" width="388" height="38" rx="6" fill="#191919" stroke="#333333" stroke-width="1" />
+  <text x="640" y="688.96" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#999999" text-anchor="middle">← Kembali ke Halaman Pelanggan</text>
+</svg>

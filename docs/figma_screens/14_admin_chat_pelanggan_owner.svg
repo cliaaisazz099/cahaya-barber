@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="920" viewBox="0 0 1280 920">
+  <rect x="0" y="0" width="1280" height="920" fill="#f5f4f1" />
+  <rect x="0" y="0" width="250" height="920" rx="0" fill="#17110d" />
+  <rect x="0" y="0" width="250" height="920" rx="0" fill="#171717" />
+  <text x="125" y="42" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#c9a66b" text-anchor="middle" letter-spacing="4">CAHAYA</text>
+  <text x="125" y="62" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#c9a66b" text-anchor="middle" letter-spacing="3">BARBER SHOP</text>
+  <line x1="20" y1="82" x2="230" y2="82" stroke="#343434" stroke-width="1" />
+  <text x="28" y="114" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#777777" text-anchor="start" letter-spacing="2">MENU CABANG MANISLOR</text>
+  <text x="32" y="156" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#aaaaaa" text-anchor="start">Dashboard</text>
+  <text x="32" y="200" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#aaaaaa" text-anchor="start">Booking</text>
+  <text x="32" y="244" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#aaaaaa" text-anchor="start">Kapster</text>
+  <text x="32" y="288" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#aaaaaa" text-anchor="start">Layanan</text>
+  <text x="32" y="332" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#aaaaaa" text-anchor="start">Ulasan</text>
+  <rect x="18" y="352" width="214" height="38" rx="7" fill="#292929" />
+  <text x="32" y="376" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#c9a66b" text-anchor="start">Chat Pelanggan</text>
+  <text x="32" y="420" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#aaaaaa" text-anchor="start">Chat ke Owner</text>
+  <text x="32" y="464" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#aaaaaa" text-anchor="start">Peringkat Kapster</text>
+  <line x1="20" y1="802" x2="230" y2="802" stroke="#343434" stroke-width="1" />
+  <circle cx="44" cy="834" r="18" fill="#c9a66b" />
+  <text x="44" y="839" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#171717" text-anchor="middle">B</text>
+  <text x="72" y="830" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="start">Budi (Admin)</text>
+  <text x="72" y="846" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#c9a66b" text-anchor="start" letter-spacing="1">ADMIN · MANISLOR</text>
+  <rect x="20" y="866" width="210" height="36" rx="6" fill="#171717" stroke="#444444" stroke-width="1" />
+  <text x="125" y="888.32" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#dddddd" text-anchor="middle">Keluar</text>
+  <text x="284" y="36" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#a18351" text-anchor="start" letter-spacing="2">MANAGEMENT PORTAL</text>
+  <text x="284" y="62" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#242424" text-anchor="start">Cahaya Barber Admin</text>
+  <rect x="970" y="22" width="276" height="52" rx="8" fill="#ffffff" stroke="#e7e2d8" stroke-width="1" />
+  <text x="986" y="40" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="9" font-weight="400" fill="#999999" text-anchor="start" letter-spacing="1.5">LOKASI AKTIF</text>
+  <text x="986" y="59" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#2e7d32" text-anchor="start">Cabang Manislor · ● BOOKING BUKA</text>
+  <line x1="284" y1="88" x2="1246" y2="88" stroke="#dedbd5" stroke-width="1" />
+  <text x="284" y="114" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#b88b43" text-anchor="start" letter-spacing="2">BRANCH LIVE COMMUNICATION</text>
+  <text x="284" y="142" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#1f1b16" text-anchor="start">Chat Pelanggan &amp; Komunikasi ke Owner</text>
+  <text x="284" y="165" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#777777" text-anchor="start">Percakapan privat dengan pelanggan Cabang Manislor dan laporan langsung ke Owner.</text>
+  <rect x="284" y="194" width="962" height="560" rx="10" fill="#ffffff" stroke="#e5e0d8" stroke-width="1" />
+  <rect x="284" y="194" width="300" height="560" rx="10" fill="#faf8f5" stroke="#e5e0d8" stroke-width="1" />
+  <text x="304" y="224" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#888888" text-anchor="start" letter-spacing="1.2">INBOX MANISLOR</text>
+  <rect x="298" y="242" width="272" height="62" rx="8" fill="#faf5ec" stroke="#c9a66b" stroke-width="1" />
+  <text x="312" y="266" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#242424" text-anchor="start">Samiri (Pelanggan)</text>
+  <text x="312" y="286" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#777777" text-anchor="start">Apakah Mas Budi masih kosong sore…</text>
+  <rect x="298" y="316" width="272" height="62" rx="8" fill="#ffffff" stroke="#e8e3da" stroke-width="1" />
+  <text x="312" y="340" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#242424" text-anchor="start">Aditya Pratama (Pelanggan)</text>
+  <text x="312" y="360" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#777777" text-anchor="start">Booking CB-MN-261115-01 · Selesai</text>
+  <rect x="298" y="390" width="272" height="62" rx="8" fill="#ffffff" stroke="#e8e3da" stroke-width="1" />
+  <text x="312" y="414" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#242424" text-anchor="start">Yayat Nurhidayat (Owner)</text>
+  <text x="312" y="434" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#777777" text-anchor="start">Stok pomade matte clay sisa 3 pcs...</text>
+  <rect x="584" y="194" width="662" height="58" rx="0" fill="#faf8f5" stroke="#e5e0d8" stroke-width="1" />
+  <text x="606" y="228" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#242424" text-anchor="start">Samiri · 081293827182 (Chat Privat Cabang Manislor)</text>
+  <rect x="606" y="282" width="460" height="54" rx="10" fill="#ffffff" stroke="#e5e0d8" stroke-width="1" />
+  <text x="622" y="314" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c1510" text-anchor="start">Samiri: Halo Admin Manislor, apakah Mas Budi masih kosong sore nanti?</text>
+  <rect x="680" y="354" width="540" height="68" rx="10" fill="#241a13" />
+  <text x="696" y="380" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#f5eee5" text-anchor="start"><tspan x="696" dy="0">Admin Manislor (Budi): Halo Mas Samiri! Masih tersedia slot jam 15:30</tspan><tspan x="696" dy="18">dan 16:30 WIB, silakan langsung booking di dashboard ya.</tspan></text>
+  <rect x="584" y="690" width="662" height="64" rx="0" fill="#faf8f5" stroke="#e5e0d8" stroke-width="1" />
+  <rect x="604" y="703" width="504" height="38" rx="6" fill="#ffffff" stroke="#d5cfc5" stroke-width="1" />
+  <text x="618" y="726" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#888888" text-anchor="start">Balas chat ke Samiri...</text>
+  <rect x="1118" y="703" width="110" height="38" rx="6" fill="#c79b52" />
+  <text x="1173" y="726.32" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1a120b" text-anchor="middle">Kirim Balasan</text>
+</svg>

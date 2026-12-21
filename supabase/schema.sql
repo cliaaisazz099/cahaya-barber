@@ -95,7 +95,9 @@ create table if not exists public.bookings (
   status text not null default 'pending' check (status in ('pending', 'confirmed', 'completed', 'cancelled')),
   has_reviewed boolean not null default false,
   review_rating integer check (review_rating is null or (review_rating between 1 and 5)),
+  review_shop_rating integer check (review_shop_rating is null or (review_shop_rating between 1 and 5)),
   review_comment text,
+  review_shop_comment text,
   reviewed_at timestamptz,
   created_at timestamptz not null default now()
 );
@@ -112,9 +114,21 @@ create table if not exists public.reviews (
   barber_name text not null,
   service_name text not null,
   rating integer not null check (rating between 1 and 5),
+  shop_rating integer not null default 5 check (shop_rating between 1 and 5),
   comment text default '',
+  shop_comment text default '',
   created_at timestamptz not null default now()
 );
+
+-- Migrasi aman jika tabel reviews/bookings sudah dibuat sebelumnya:
+alter table public.bookings
+  add column if not exists review_shop_rating integer check (review_shop_rating is null or (review_shop_rating between 1 and 5));
+alter table public.bookings
+  add column if not exists review_shop_comment text;
+alter table public.reviews
+  add column if not exists shop_rating integer not null default 5 check (shop_rating between 1 and 5);
+alter table public.reviews
+  add column if not exists shop_comment text default '';
 
 -- 1.8 CHAT MESSAGES (Chat Pelanggan <-> Admin Cabang & Admin <-> Owner; TIDAK untuk Kapster)
 create table if not exists public.chat_messages (
@@ -362,7 +376,9 @@ begin
     set
       has_reviewed = true,
       review_rating = new.rating,
+      review_shop_rating = coalesce(new.shop_rating, new.rating),
       review_comment = nullif(trim(coalesce(new.comment, '')), ''),
+      review_shop_comment = nullif(trim(coalesce(new.shop_comment, '')), ''),
       reviewed_at = new.created_at
     where id = new.booking_id;
   end if;
