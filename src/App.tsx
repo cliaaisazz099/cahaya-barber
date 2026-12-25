@@ -701,26 +701,32 @@ function CustomerHome() {
           </div>
         ) : (
           <div className="service-grid">
-            {services.map((service, index) => (
-              <article className="service-card" key={service.id}>
-                <span className="service-number">0{index + 1}</span>
-                <h3>{service.name}</h3>
-                <p>{service.description}</p>
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    marginTop: '16px',
-                  }}
-                >
-                  <span className="service-time">⏱ {service.time} menit</span>
-                  <strong style={{ color: 'var(--gold)', fontSize: '15px' }}>
-                    Rp {service.price.toLocaleString('id-ID')}
-                  </strong>
-                </div>
-              </article>
-            ))}
+            {services.map((service, index) => {
+              const startsFrom = service.description.toLowerCase().includes('mulai harga')
+              return (
+                <article className="service-card" key={service.id}>
+                  <span className="service-number">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <h3>{service.name}</h3>
+                  <p>{service.description}</p>
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      marginTop: '16px',
+                      gap: '10px',
+                    }}
+                  >
+                    <span className="service-time">⏱ ± {service.time} menit</span>
+                    <strong style={{ color: 'var(--gold)', fontSize: '15px', textAlign: 'right' }}>
+                      {startsFrom ? 'Mulai ' : ''}Rp {service.price.toLocaleString('id-ID')}
+                    </strong>
+                  </div>
+                </article>
+              )
+            })}
           </div>
         )}
       </section>

@@ -1042,8 +1042,9 @@ export default function CustomerDashboard() {
                                   <strong>{service.name}</strong>
                                   <small>{service.description}</small>
                                   <span style={{ color: 'var(--gold)', fontWeight: 600 }}>
-                                    {service.time} menit · Rp{' '}
-                                    {service.price.toLocaleString('id-ID')}
+                                    ± {service.time} menit ·{' '}
+                                    {service.description.toLowerCase().includes('mulai harga') ? 'Mulai ' : ''}
+                                    Rp {service.price.toLocaleString('id-ID')}
                                   </span>
                                 </div>
                                 <span className="service-radio">
@@ -1083,7 +1084,7 @@ export default function CustomerDashboard() {
                                 Total Rp {totalSelectedPrice.toLocaleString('id-ID')}
                               </strong>
                               <small style={{ color: '#b7a797' }}>
-                                Estimasi {totalSelectedDuration} menit
+                                Estimasi ± {totalSelectedDuration} menit
                               </small>
                             </div>
                           </div>
@@ -1147,7 +1148,7 @@ export default function CustomerDashboard() {
                           <p>
                             Jam operasional 10.00–21.00 WIB. Slot bertanda{' '}
                             <strong style={{ color: '#e07a5f' }}>Penuh</strong> telah
-                            direservasi pelanggan lain. Total durasi layanan{' '}
+                            direservasi pelanggan lain. Estimasi total durasi layanan ±{' '}
                             <strong>{totalSelectedDuration} menit</strong>.
                           </p>
                         </div>
@@ -1210,7 +1211,7 @@ export default function CustomerDashboard() {
                           </div>
                           <div><span>Tanggal</span><strong>{selectedDate}</strong></div>
                           <div><span>Waktu</span><strong>{selectedTime} WIB</strong></div>
-                          <div><span>Total Durasi</span><strong>{totalSelectedDuration} menit</strong></div>
+                          <div><span>Total Durasi</span><strong>± {totalSelectedDuration} menit</strong></div>
                           <div><span>Total Biaya</span><strong>Rp {totalSelectedPrice.toLocaleString('id-ID')}</strong></div>
                           <div><span>Nama</span><strong>{customerName || '-'}</strong></div>
                           <div><span>No. HP</span><strong>{customerPhone || '-'}</strong></div>

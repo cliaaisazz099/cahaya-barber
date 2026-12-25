@@ -917,9 +917,10 @@ export function AdminServicesView() {
                       <td style={{ color: '#666', maxWidth: '320px' }}>
                         {s.description}
                       </td>
-                      <td style={{ whiteSpace: 'nowrap' }}>{s.time} Menit</td>
+                      <td style={{ whiteSpace: 'nowrap' }}>± {s.time} Menit</td>
                       <td style={{ whiteSpace: 'nowrap' }}>
                         <strong style={{ color: '#b88b43' }}>
+                          {s.description.toLowerCase().includes('mulai harga') ? 'Mulai ' : ''}
                           Rp {s.price.toLocaleString('id-ID')}
                         </strong>
                       </td>

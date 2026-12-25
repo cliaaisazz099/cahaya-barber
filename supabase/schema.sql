@@ -739,33 +739,55 @@ on conflict (id) do nothing;
 
 insert into public.barbers (id, name, branch_id, phone, description, is_active, is_archived)
 values
-  ('barber-1', 'Budi', 'manislor', '081234567891', 'Kapster Cabang Manislor', true, false),
-  ('barber-2', 'Agus', 'manislor', '082198765432', 'Kapster Cabang Manislor', true, false),
-  ('barber-3', 'Eka', 'jalaksana', '085712344321', 'Kapster Cabang Jalaksana', true, false),
-  ('barber-4', 'Heri', 'jalaksana', '085723456789', 'Kapster Cabang Jalaksana', true, false),
-  ('barber-5', 'Ilham', 'veteran', '087855667788', 'Kapster Cabang Veteran', true, false),
-  ('barber-6', 'Taufik', 'veteran', '081399887766', 'Kapster Cabang Veteran', true, false)
-on conflict (id) do nothing;
+  ('barber-1', 'Herdian Adit', 'veteran', '081314658152', 'Kapster Cabang Veteran', true, false),
+  ('barber-2', 'Eri', 'jalaksana', '089657782842', 'Kapster Cabang Jalaksana', true, false),
+  ('barber-3', 'Maman', 'jalaksana', '082130999854', 'Kapster Cabang Jalaksana', true, false),
+  ('barber-4', 'Asep', 'manislor', '083827415848', 'Kapster Cabang Manislor', true, false),
+  ('barber-5', 'Ilham', 'veteran', '085860235049', 'Kapster Cabang Veteran', true, false),
+  ('barber-6', 'Hera', 'manislor', '082214375536', 'Kapster Cabang Manislor', true, false),
+  ('barber-7', 'Yayat', 'jalaksana', '085221239852', 'Kapster Cahaya Barber', true, false)
+on conflict (id) do update set
+  name = excluded.name,
+  branch_id = excluded.branch_id,
+  phone = excluded.phone,
+  description = excluded.description,
+  is_active = excluded.is_active,
+  is_archived = excluded.is_archived;
 
 insert into public.branch_barber_assignments (id, barber_id, branch_id, is_active)
 values
-  ('asg-1', 'barber-1', 'manislor', true),
-  ('asg-2', 'barber-2', 'manislor', true),
+  ('asg-1', 'barber-1', 'veteran', true),
+  ('asg-2', 'barber-2', 'jalaksana', true),
   ('asg-3', 'barber-3', 'jalaksana', true),
-  ('asg-4', 'barber-4', 'jalaksana', true),
+  ('asg-4', 'barber-4', 'manislor', true),
   ('asg-5', 'barber-5', 'veteran', true),
-  ('asg-6', 'barber-6', 'veteran', true)
-on conflict (barber_id, branch_id) do nothing;
+  ('asg-6', 'barber-6', 'manislor', true),
+  ('asg-7', 'barber-7', 'jalaksana', true)
+on conflict (barber_id, branch_id) do update set is_active = excluded.is_active;
 
 insert into public.services (id, name, description, time, price, is_active, is_archived)
 values
-  ('haircut', 'Classic Haircut', 'Potong rambut sesuai gaya pilihanmu + cuci + styling pomade.', 30, 40000, true, false),
-  ('coloring', 'Hair Coloring', 'Layanan pewarnaan rambut profesional berkualitas tinggi.', 45, 120000, true, false),
-  ('perm', 'Textured Perm', 'Ciptakan gelombang rambut alami ala Korean hairstyle.', 45, 150000, true, false),
-  ('down-perm', 'Down Perm', 'Penataan rambut samping agar lebih rapi dan tidak mekar.', 45, 90000, true, false),
-  ('massage', 'Head & Shoulder Massage', 'Relaksasi total dengan pijat kepala dan pundak aromaterapi.', 30, 35000, true, false),
-  ('hair-spa', 'Traditional Hair Spa', 'Perawatan relaksasi kulit kepala dan creambath herbal tradisional (Menu Musiman Diarsipkan).', 40, 65000, false, true)
-on conflict (id) do nothing;
+  ('cukur-saja', 'Cukur Saja', 'Potong rambut rapi sesuai gaya pilihanmu.', 30, 30000, true, false),
+  ('cukur-cuci', 'Cukur & Cuci', 'Potong rambut rapi ditambah keramas segar.', 30, 35000, true, false),
+  ('cukur-cuci-pijit', 'Cukur + Cuci + Pijit', 'Paket lengkap potong rambut, keramas, dan pijat relaksasi.', 45, 45000, true, false),
+  ('cukur-by-yayat', 'Cukur By Yayat', 'Layanan potong rambut spesial langsung bersama Yayat.', 45, 50000, true, false),
+  ('cukur-panggilan', 'Cukur Panggilan', 'Layanan cukur panggilan langsung ke lokasi pelanggan.', 45, 150000, true, false),
+  ('hairdo-wedding', 'Hairdo Wedding dll', 'Penataan rambut profesional untuk acara wedding, wisuda, dan event spesial.', 45, 400000, true, false),
+  ('fashion-colour', 'Fashion Hair Colour', 'Pewarnaan rambut fashion. Mulai harga Rp 200.000 – Rp 350.000.', 45, 200000, true, false),
+  ('hairlight', 'Hairlight', 'Pewarnaan highlight rambut dimensi. Mulai harga Rp 200.000 – Rp 300.000.', 45, 200000, true, false),
+  ('bleach', 'Bleach', 'Proses bleaching rambut profesional. Mulai harga Rp 200.000.', 45, 200000, true, false),
+  ('basic-colour', 'Basic Hair Colour (Hitam, Coklat dll)', 'Pewarnaan rambut warna dasar (hitam, coklat, dll).', 45, 40000, true, false),
+  ('korean-perm', 'Korean Perm', 'Ciptakan gelombang rambut alami ala Korean hairstyle.', 45, 250000, true, false),
+  ('down-perm', 'Down Perm', 'Penataan rambut samping agar lebih rapi dan tidak mekar.', 45, 150000, true, false),
+  ('perming', 'Perming', 'Layanan perming sesuai tekstur rambut. Mulai harga Rp 250.000 – Rp 350.000.', 45, 250000, true, false),
+  ('root-lift', 'Root Lift', 'Perawatan pengangkatan akar rambut agar tampak lebih bervolume.', 45, 150000, true, false)
+on conflict (id) do update set
+  name = excluded.name,
+  description = excluded.description,
+  time = excluded.time,
+  price = excluded.price,
+  is_active = excluded.is_active,
+  is_archived = excluded.is_archived;
 
 -- ============================================================================
 -- 8. REALTIME PUBLICATION (Opsional untuk sinkronisasi langsung antar tab/perangkat)
@@ -796,22 +818,26 @@ exception when duplicate_object then null;
 end $$;
 
 -- ============================================================================
--- CATATAN PENDAFTARAN AKUN STAFF (OWNER, 3 ADMIN CABANG, 6 KAPSTER) DI SUPABASE:
--- 1. Buat user di Supabase Dashboard -> Authentication -> Users -> Add User.
--- 2. Setelah user dibuat, jalankan INSERT/UPDATE ke public.profiles menggunakan UUID user tersebut, contoh:
+-- CATATAN PENDAFTARAN AKUN STAFF (OWNER, 3 ADMIN CABANG, 7 KAPSTER) DI SUPABASE:
+-- 1. Buat / sesuaikan email & password user di Supabase Dashboard -> Authentication -> Users.
+-- 2. Setelah user dibuat, jalankan INSERT/UPDATE ke public.profiles menggunakan UUID user tersebut:
 --
 --    -- Owner:
 --    insert into public.profiles (id, email, full_name, role, branch_id, barber_id)
 --    values ('<UUID_OWNER>', 'owner@cahayabarber.com', 'Yayat Nurhidayat (Owner)', 'owner', null, null)
 --    on conflict (id) do update set role = 'owner', full_name = excluded.full_name, branch_id = null, barber_id = null;
 --
---    -- Admin Cabang Manislor:
+--    -- Admin Cabang (Manislor / Jalaksana / Veteran):
 --    insert into public.profiles (id, email, full_name, role, branch_id, barber_id)
 --    values ('<UUID_ADMIN_MN>', 'admin.manislor@cahayabarber.com', 'Admin Manislor', 'admin', 'manislor', null)
 --    on conflict (id) do update set role = 'admin', branch_id = 'manislor', barber_id = null;
 --
---    -- Kapster Budi (barber-1):
---    insert into public.profiles (id, email, full_name, role, branch_id, barber_id)
---    values ('<UUID_KAPSTER_BUDI>', 'kapster.budi@cahayabarber.com', 'Budi', 'kapster', 'manislor', 'barber-1')
---    on conflict (id) do update set role = 'kapster', branch_id = 'manislor', barber_id = 'barber-1';
+--    -- 7 Akun Kapster (sesuaikan UUID dari Authentication -> Users & barber_id dari tabel public.barbers):
+--    -- kapster.herdian@cahayabarber.com (Herdian Adit - veteran)
+--    -- kapster.eri@cahayabarber.com     (Eri - jalaksana)
+--    -- kapster.maman@cahayabarber.com   (Maman - jalaksana)
+--    -- kapster.asep@cahayabarber.com    (Asep - manislor)
+--    -- kapster.ilham@cahayabarber.com   (Ilham - veteran)
+--    -- kapster.hera@cahayabarber.com    (Hera - manislor)
+--    -- kapster.yayat@cahayabarber.com   (Yayat - jalaksana)
 -- ============================================================================
